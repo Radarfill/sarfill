@@ -30,7 +30,7 @@ The three modules:
 | **2: Classification and trust** | Gurusinghe W.A.L.M. (lead) | Recognise crops early (fill vs fuse, observation-aware classifier, earliest reliable date) with gap-aware calibrated confidence and conformal prediction sets |
 | **3: Live sowing detection** | Gunathunga G.A.J.H. | Flag sowing at every Sentinel-1 pass from past passes only, and roll field flags up into weekly regional "% sown" checked against official surveys |
 
-The full plan is in [docs/project_plan.md](docs/project_plan.md). The dataset and the shared Data Kit tables are described in [docs/dataset_overview.md](docs/dataset_overview.md).
+The full plan is in [docs/project_plan.md](docs/project_plan.md). The dataset and the shared Data Kit tables are described in [docs/dataset_overview.md](docs/dataset_overview.md). New to the project? Start with [docs/project_explained.md](docs/project_explained.md).
 
 ## Repository layout
 
