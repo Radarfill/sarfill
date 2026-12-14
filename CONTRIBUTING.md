@@ -1,18 +1,18 @@
-# Contributing to RadarFill
+# Contributing to SARFill
 
 ## Workflow
 1. **Open or pick an issue** before starting work. Use the templates.
 2. **Branch from `main`** with a name like `<type>/<short-name>`, for example `feat/cloud-masks`, `fix/s1-nodata` or `docs/data-card`.
 3. **Commit small and often**, using [Conventional Commits](https://www.conventionalcommits.org/):
-   `feat(data_kit): add field curve extraction`, `fix(track-a): ...`, `docs: ...`.
+   `feat(data_kit): add field curve extraction`, `fix(module1): ...`, `docs: ...`.
 4. **Open a pull request** into `main`, fill in the template, and get **one review** from a teammate.
 5. **Squash-merge** once checks pass. Nobody pushes directly to `main`.
 
 ## Where code goes
 | Folder | Owner |
 |---|---|
-| `code/data_kit/` | everyone. Changes need a review from **both** other members, because all tracks depend on it |
-| `code/member_a/`, `member_b/`, `member_c/` | the track owner |
+| `code/data_kit/` | everyone. Changes need a review from **both** other members, because all modules depend on it |
+| `code/module1_reconstruction/`, `module2_classification/`, `module3_sowing/` | the module owner |
 | `code/app/` | everyone, one module each |
 
 ## Research rules (a PR must not break these)

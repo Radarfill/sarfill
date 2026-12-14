@@ -1,61 +1,93 @@
-# RadarFill — Final Year Research Project (UoM FIT, BSc (Hons) IT)
+# SARFill — Final Year Research Project (UoM FIT, BSc (Hons) IT)
 
 ## What this project is
-Early-season crop recognition from satellite time series under cloud cover.
-Radar (Sentinel-1) fills cloud gaps in each field's optical (Sentinel-2) greenness curve using
-**past data only**, crops are named weeks earlier, and confidence is checked to be honest.
+Cloud-robust crop monitoring with Sentinel-1 radar and past optical observations.
+Clouds hide each field's Sentinel-2 greenness (NDVI) curve; Sentinel-1 radar sees through them.
+Everything uses **past data only**: at date t, nothing dated after t.
 
-Team: 3 members, 8 months (Nov 2026 – Jun 2027).
-- Layer 0 (Nov, all): shared Data Kit — field curves, folds, cut-off function, leak test.
-- Layer 1 (Dec – mid-Apr): three independent research tracks, one paper each
-  - Track A: past-only radar-guided gap filling with calibrated uncertainty (± bands)
-  - Track B: early crop recognition — fill vs fuse, observation-aware classifier, earliest reliable date
-  - Track C: gap-aware trust — gap-conditional calibration + gap-stratified (Mondrian) conformal sets
-- Layer 2 (mid-Apr – May, all): RadarFill app (FastAPI + React/MapLibre), each member builds own module.
+Team Outliers, 3 members, Nov 2026 – Jun 2027. Supervisors: Dr. M. F. M. Firdhous, Mrs. K. A. Dilini T. Kulawansa.
+GitHub: https://github.com/Radarfill/sarfill (org kept as "Radarfill").
+
+- Layer 0 (Nov – Dec, all): shared Data Kit — field curves, fields/gaps tables, folds, cut-off function, leak test, conformal tools.
+- Layer 1 (Dec – mid-Apr): three independent research modules, one paper each
+  - **Module 1 — Reconstruction** (Gunawardana T.U.D., 224063X): event-aware, uncertainty-calibrated past-only
+    reconstruction of cloud-gapped NDVI/NDRE. Group-wise (Mondrian) conformal / CQR **intervals** per gap length ×
+    growth stage × crop; coverage on gaps hiding events (emergence, harvest); fill-or-abstain risk–coverage;
+    price of past-only (same model two-sided vs past-only). Baseline ladder: carry-forward → crop curve →
+    single-date radar → past-only sequence model → two-sided (+ AGFlow's PASTIS-R numbers).
+  - **Module 2 — Classification and trust** (Gurusinghe W.A.L.M., 224066J, lead): early crop recognition
+    (fill vs fuse, observation-aware classifier, earliest reliable date) **plus** gap-aware trust (moved here from
+    the old Track C): calibration by gap bucket (ECE, gap-conditional temperature scaling) and gap-stratified
+    Mondrian conformal **prediction sets** over crop labels; safe set; risk–coverage for classification.
+    Delivers the crop map Module 3 needs from ~March.
+  - **Module 3 — Live sowing detection** (Gunathunga G.A.J.H., 224062T): at every Sentinel-1 pass, flag fields
+    sown since the last pass from past passes only (rule baseline, rain-aware causal time-to-event model,
+    full-season upper bound); weekly regional "% of winter-crop area sown" vs Céré'Obs (autumn 2018);
+    field-level check vs DWD / SICKLE dates; does Module 1's filled optical help (E2)?
+- Layer 2 (mid-Apr – May, all): SARFill app (FastAPI + React/MapLibre), each member builds the view for their module.
+
+### Boundary between Module 1 and Module 2 (both use conformal prediction)
+Module 1 claims **intervals on NDVI values** (regression), grouped by gap × stage × crop, including event gaps.
+Module 2 claims **sets of crop labels** (classification), grouped by gap bucket, and uses them to define the
+earliest reliable date. Shared code lives in `code/data_kit/conformal.py`; each paper cites the other.
+
+Source notes (team Drive): SARFill_Module1_Explained.pdf (25 Nov 2026), Module3_Live_Sowing_Detection_Full.pdf (6 Dec 2026).
+Full plan: docs/project_plan.md.
 
 ## Folder layout (keep it like this)
 ```
 FYP/
-  dataset/PASTIS-R/        # RAW DATA — READ ONLY, never modify, move or delete
-  dataset/BreizhCrops/     # second dataset (added later)
-  code/data_kit/           # shared Layer-0 code
-  code/member_a/  code/member_b/  code/member_c/
-  code/app/                # Layer 2
-  outputs/                 # generated tables (curves.parquet, folds, figures)
+  dataset/PASTIS-R/              # RAW DATA — READ ONLY, never modify, move or delete
+  dataset/external/              # ERA5 rainfall, Céré'Obs, DWD, SICKLE (added later, not committed)
+  code/data_kit/                 # shared Layer-0 code
+  code/module1_reconstruction/  code/module2_classification/  code/module3_sowing/
+  code/app/                      # Layer 2
+  outputs/                       # generated tables (curves.parquet, fields, gaps, figures)
   notebooks/
-  docs/                    # data card, decisions log, papers
+  docs/                          # data card, decisions log, project plan
+  branding/                      # logo files
 ```
 
-## PASTIS-R facts (from official docs)
-- 2,433 patches, 128x128 px at 10 m, France, Sept 2018 – Nov 2019; 124,422 fields, 18 crop classes
-- metadata.geojson: ID_PATCH, Fold (1–5), TILE, dates-S2 / dates-S1A / dates-S1D (JSON dict of YYYYMMDD)
-- DATA_S2/S2_<id>.npy (T,10,128,128); DATA_S1A, DATA_S1D (T,3,128,128) channels VV, VH, VV/VH
-- ANNOTATIONS/TARGET_<id>.npy (3,128,128), layer 0 = class (0 background, 1–18 crops, 19 void)
-- INSTANCE_ANNOTATIONS/INSTANCES_<id>.npy (128,128) = field ID per pixel
-- NORM_*_patch.json = band mean/std per fold
-- S2 band order assumed B2,B3,B4,B5,B6,B7,B8,B8A,B11,B12 — VERIFY (RGB = channels 2,1,0; NDVI = (ch6-ch2)/(ch6+ch2))
+## PASTIS-R facts (verified locally — see docs/data_card.md)
+- 2,433 patches, 128x128 px at 10 m, France, 4 tiles (t30uxv, t31tfj, t31tfm, t32ulu), EPSG:2154
+- S2: 2018-09-17 → 2019-10-27 (38–61 dates/patch); S1A/S1D: 2018-10-01/02 → 2019-12-04 (~70 passes each)
+- Fields: 121,868 in INSTANCES (docs say 124,422); 35,917 void → **85,951 usable crop fields**; 84,348 after the 25 px rule
+- metadata.geojson: ID_PATCH, Fold (1–5), TILE, N_Parcel, dates-S2 / dates-S1A / dates-S1D (dict of YYYYMMDD)
+- DATA_S2/S2_<id>.npy (T,10,128,128) int16 reflectance×10000, bands B2,B3,B4,B5,B6,B7,B8,B8A,B11,B12 (verified)
+- DATA_S1A, DATA_S1D (T,3,128,128) float16 dB: VV, VH, VV−VH; exact 0 = no data
+- ANNOTATIONS/TARGET_<id>.npy layer 0 = class (0 background, 1–18 crops, 19 void)
+- INSTANCE_ANNOTATIONS/INSTANCES_<id>.npy = field ID per pixel
+- No cloud mask is provided. NDVI = (ch6-ch2)/(ch6+ch2); NDRE = (ch6-ch3)/(ch6+ch3) (B5 is 20 m resampled)
 - Reference date used by official loader: 2018-09-01
 
 ## Rules (important)
 1. Never write inside dataset/. All outputs go to outputs/ or code/.
-2. No peeking at the future: at cut-off date t use only observations dated <= t (filling, scaling, features).
-   Radar paired with an optical date must be on or before that date.
+2. No peeking at the future: at cut-off date t use only observations dated <= t (filling, scaling, features,
+   smoothing, normalisation, stage definitions). Radar paired with an optical date must be on or before that date.
+   Module 3's live replay obeys the same rule per radar pass.
 3. Folds: train 1–3, validate 4, test 5 (rotate x5). Scaling stats from training folds only.
-   Tune / calibrate on validation only. Test fold is touched once.
+   Tune / calibrate (incl. conformal) on validation only. Test fold is touched once.
 4. Skip classes 0 (background) and 19 (void). Report macro-F1 and per-class results (imbalance ~57:1).
 5. Leak test must pass: scrambling data after t must not change any output at t.
 6. Log every data decision (thresholds, min field size, class mapping) in docs/data_decisions.md.
 
 ## Agreed file formats
-- outputs/curves.parquet: patch, field, crop, fold, sensor (S2/S1A/S1D), date, n_pix, cloud_frac, ndvi, B2..B12 | VV, VH, ratio
-- fills.parquet (A): field, date, method, mean, spread
-- preds.parquet (B): field, cutoff_date, model, p_crop1..p_crop18
-- calibrated.parquet (C): field, cutoff_date, p_calibrated..., safe_set
+- outputs/curves.parquet (Data Kit): patch, field, crop, fold, sensor (S2/S1A/S1D), date, n_pix, eroded, cloud_frac,
+  ndvi, B2..B12 | VV, VH, ratio
+- outputs/fields.parquet (Data Kit): patch, field, crop, fold, tile, region, area_ha, lon, lat, is_winter_crop, eroded
+- outputs/gaps.parquet (Data Kit): patch, field, gap_start, gap_end, length_days, season
+- fills.parquet (Module 1): field, cutoff_date, date, method, mean, lo90, hi90, event_flag, abstain
+- preds.parquet (Module 2): field, cutoff_date, model, p_crop1..p_crop18
+- calibrated.parquet (Module 2): field, cutoff_date, gap_bucket, p_calibrated..., conformal_set, set_size
+- sowing.parquet (Module 3): field, pass_date, orbit, p_sown, flag, date_lo, date_hi
+- progress.parquet (Module 3): region, week, pct_sown, n_fields, area_ha
 
-## Current phase: Layer 0, Week 1
-Verify dataset, run code/data_kit/pastis_starter.py on a few patches, confirm band order / NDVI / radar units,
-write docs/data_card.md, check free disk space. Then cloud masks (OmniCloudMask), field curves, folds, cut-off, leak test.
+## Current phase: Layer 0 v2 (Dec 2026)
+Done: dataset verified, data card, validity scan, decisions D-01..D-22, repo + CI.
+Next (waiting for team go-ahead): cloud-mask pilot (OmniCloudMask) → curves/fields/gaps tables → cut-off + leak test
+(S2 dates and S1 passes) → conformal.py → ERA5 rainfall join for Module 3.
 
 ## Environment
-Python 3.10+, numpy, pandas, geopandas, matplotlib, pyarrow, omnicloudmask, lightgbm, torch, scikit-learn.
-Prefer a virtual environment in FYP/.venv. Explain commands briefly before running long jobs.
+Python 3.12 venv in FYP/.venv managed with uv (`uv pip install -r requirements.txt`).
+Packages: numpy, pandas, geopandas, matplotlib, pyarrow (+ later omnicloudmask, lightgbm, torch, scikit-learn).
+Explain commands briefly before running long jobs.

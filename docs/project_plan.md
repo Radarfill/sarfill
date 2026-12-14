@@ -1,0 +1,132 @@
+# SARFill project plan
+
+_Version: 14 December 2026. Sources: `SARFill_Module1_Explained.pdf` (Module 1, 25 Nov 2026) and `Module3_Live_Sowing_Detection_Full.pdf` (Module 3, 6 Dec 2026) on the team Drive, plus our own measurements in [data_card.md](data_card.md)._
+
+## 1. What changed
+
+| | Old plan | New plan |
+|---|---|---|
+| Name | RadarFill | **SARFill** (Team Outliers) |
+| Module 1 | Track A: past-only gap filling with ± bands | Event-aware, uncertainty-calibrated past-only reconstruction of NDVI/NDRE |
+| Module 2 | Track B: early crop recognition | Track B **plus** the old Track C: early recognition with gap-aware calibrated confidence and conformal prediction sets |
+| Module 3 | Track C: gap-aware trust | Live sowing detection from Sentinel-1, rolled up into weekly regional "% sown" |
+
+The shared rule stays the same: **past data only**, and the leak test must pass.
+
+## 2. The modules
+
+### Module 1: Reconstruction (Gunawardana T.U.D., 224063X)
+- **Question.** Estimate NDVI on a cloudy date from radar up to that date plus the last clear optical image(s), with a 90% band that really holds about 90% for long gaps, early stages, rare crops and gaps that hide an event.
+- **Contributions under consideration:**
+  - **G2:** coverage guaranteed per gap length × growth stage × crop (group-wise / Mondrian conformal, CQR).
+  - **G1:** the price of past-only: the same model run two-sided and past-only on the same data.
+  - **G3:** fill or abstain (a risk–coverage curve).
+  - **G7 / D6:** coverage on gaps that hide emergence or harvest.
+- **Baseline ladder:** carry-forward → shifted crop curve → single-date radar → past-only sequence model → two-sided model, plus AGFlow's published PASTIS-R numbers.
+- **Testing:** artificial gaps made by hiding clear dates, shaped like real cloud gaps (from `gaps.parquet`).
+- **Decision gate:** around 6 January 2027.
+
+### Module 2: Classification and trust (Gurusinghe W.A.L.M., 224066J, lead)
+- **Q1, fill vs fuse.** Classify from Module 1's filled curves, or directly from raw observations plus radar plus gap features ("days since last clear image"): the observation-aware classifier.
+- **Q2, earliest reliable date.** Macro-F1 and per-crop F1 at each cut-off date (1st and 15th of each month).
+- **Q3, gap-aware trust.**
+  - Calibration error (ECE) per gap bucket; one global temperature setting vs a gap-conditional one.
+  - Gap-stratified Mondrian conformal prediction sets: coverage and set size per gap group.
+  - A safe-set output, and a risk–coverage curve for classification.
+  - The earliest reliable date is redefined as the first date the conformal set is a single crop while coverage still holds.
+- **Baselines:** Random Forest, LightGBM, then a temporal deep model.
+- **Delivers:** the crop map Module 3 needs from about March.
+
+### Module 3: Live sowing detection (Gunathunga G.A.J.H., 224062T)
+- **Question.** At each Sentinel-1 pass, which fields were sown since the last pass? Only past passes are used.
+- **Methods:**
+  - a rule with no labels: backscatter rises above its own recent mean and stays high for two passes, with a rain veto;
+  - a rain-aware causal time-to-event model: probability the field is sown so far, plus an interval for the sowing date;
+  - a full-season upper bound, to measure the cost of working live.
+- **Output:** weekly % of winter-crop area sown per region.
+- **Experiments:**
+  - E1: live flags.
+  - E2: does Module 1's filled optical help?
+  - E3: regional curve vs Céré'Obs, autumn 2018.
+  - E4: flags vs DWD (Germany) or SICKLE (India) field dates.
+- **External data:** ERA5 daily rainfall, Céré'Obs, DWD phenology, SICKLE.
+
+### Boundary between Modules 1 and 2
+Both use conformal prediction, so the papers must claim different things.
+
+| | Module 1 | Module 2 |
+|---|---|---|
+| Predicts | NDVI value (regression) | crop label (classification) |
+| Conformal output | interval `[lo90, hi90]` | set of crops |
+| Groups | gap length × stage × crop, event gaps | gap bucket (× crop for class-conditional) |
+| Metrics | interval coverage, width, risk–coverage of fills | set coverage, set size, singleton rate, ECE |
+| Use | honest fills, abstain from filling | earliest reliable date, safe crop set |
+
+Shared code lives in `code/data_kit/conformal.py`; each paper cites the other.
+
+## 3. Shared Data Kit v2 (Layer 0)
+**Status: waiting for the team's go-ahead.**
+
+1. `curves.parquet`: field × date × sensor, following decisions D-16 to D-22.
+2. `fields.parquet`: patch, field, crop, fold, tile, region, area_ha, lon, lat, is_winter_crop, eroded.
+3. `gaps.parquet`: every real cloud gap per field (start, end, length, season).
+4. Cloud masks with OmniCloudMask: pilot on about 20 images, check by eye, then the full run.
+5. `cutoff(t)` and the leak test, covering both S2 dates and S1 passes.
+6. `conformal.py`: split and Mondrian conformal, for both intervals and sets.
+7. ERA5 rainfall per patch per day, for Module 3.
+
+## 4. File formats
+See `CLAUDE.md` → "Agreed file formats".
+
+## 5. Problems found while reading, and how to fix them
+
+### P1. Radar starts on 1–2 Oct 2018, while winter crops are sown from late September (Module 3)
+- **What we measured:** with both orbits combined, every tile has about **3 passes by 8 October** and about 20 passes in October–November.
+- **Fixes:**
+  1. **Use both orbits together for timing.** This roughly doubles the pass density; keep them as separate channels (D-20).
+  2. **Compare each field with its neighbours, not only its own history.** At each pass, measure how far the field's backscatter rises above the median of still-unsown fields in the same patch. That needs no "before" history, so it works from the first pass.
+  3. **Treat fields already rough at the first pass as "sown before monitoring started".** In the time-to-event model this is standard left-censoring, not an error. Report what share of fields this applies to.
+  4. **Use September optical data as a hint.** S2 has 2–3 dates in September in every tile. A bare, freshly worked soil signal can mark fields prepared before radar starts.
+  5. **Leave rapeseed out of the autumn evaluation.** It is normally sown in late August and September, before radar exists (1,763 fields). Evaluate cereals: soft wheat 8,174, winter barley 2,755, durum wheat 1,686, triticale 1,205, mixed cereal 842.
+  6. **Make the first October survey report the starting point** of the Céré'Obs comparison, so what was sown before radar starts is taken from the survey rather than guessed.
+
+### P2. Both documents say 124,422 parcels (Modules 1 and 3)
+- **What we measured:** 121,868 fields in INSTANCES, 35,917 of them void. That leaves **85,951 usable crop fields**, and **84,348** after the 25 px rule (D-16).
+- **Fix:** every paper and report quotes these numbers from the data card, and may add "the official documentation lists 124,422". The canonical numbers are also in CLAUDE.md.
+
+### P3. Optical data ends on 2019-10-27, not in November (Modules 1 and 3)
+- **Fix:** Module 1 evaluates up to 27 October 2019. Module 3's spring extension can use radar up to 4 December 2019. The documents' dataset tables should be corrected.
+
+### P4. Modules 1 and 2 both use gap-stratified Mondrian conformal (novelty overlap)
+- **Fix:** use the boundary table in section 2, written into CLAUDE.md. Concretely:
+  - Module 1's claim: **intervals on reconstructed values**, including event gaps and abstaining from filling.
+  - Module 2's claim: **label sets**, and their use for the earliest reliable date.
+  - The code is shared; the experiments, metrics and contributions are not. The supervisors should confirm the split at the next meeting.
+
+### P5. Module 3 picks winter-crop fields with the true crop labels
+A live system would not know crop types in October.
+- **Fixes:**
+  1. **Report two denominators.**
+     - The **oracle** one: the labelled winter-crop area, clearly marked as an upper bound.
+     - The **realistic** one: all arable land, meaning everything except permanent classes (meadow, grapevine, orchard). Those are known without classification because they don't change year to year.
+  2. **The realistic % sown** = flagged arable area ÷ arable area expected to be sown in autumn. The second number comes from the previous year's share, using the public French parcel register (RPG) for 2017.
+  3. **Per-crop curves use Module 2's crop map from March**, when it becomes available. This is presented as revising the October figures, which is honest for a live system.
+
+### P6. Module 3 averages radar in dB; decision D-19 averages in linear power
+- **Fix:** Module 3 reads its radar from `curves.parquet`, so it gets D-19's values automatically and all modules agree. If Jalina wants dB averaging, that becomes a small ablation in her paper, not a second pipeline. For whole-field means the difference is small, but one rule keeps the modules comparable.
+
+### P7. Compute and disk (36 GB free)
+- **Fixes:**
+  1. **Store cloud information per field, not as full masks.** Keep only `cloud_frac` per field-date, plus a small sample of masks for checking by eye. That's megabytes, not gigabytes.
+  2. **Time the OmniCloudMask pilot** on 20 patches before committing to the full run of about 115,000 images. If CPU is too slow, run it on a GPU (a team laptop or Colab) per tile.
+  3. **ERA5 daily precipitation** for 4 small areas is under 100 MB. DWD phenology is small. For SICKLE, download only the plots and dates needed.
+  4. **The 53.7 GB `PASTIS-R.zip` in Downloads** can be deleted once you confirm the team copy on Drive works. That frees more space than everything above needs. It's your decision; nothing will be deleted without asking.
+
+## 6. Timeline
+
+| When | What |
+|---|---|
+| 15–28 Dec | Data Kit v2 (once approved) |
+| ~6 Jan | Module 1 decision gate; Modules 2 and 3 run first pilots |
+| Jan – mid-Apr | Layer 1: three independent papers |
+| mid-Apr – May | Layer 2: the SARFill app, one view per module |

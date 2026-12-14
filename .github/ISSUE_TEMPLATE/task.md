@@ -8,4 +8,4 @@ labels: task
 **Done when**
 - [ ]
 
-**Track / layer** — [ ] Data Kit  [ ] A  [ ] B  [ ] C  [ ] App  [ ] Paper
+**Module / layer** — [ ] Data Kit  [ ] Module 1  [ ] Module 2  [ ] Module 3  [ ] App  [ ] Paper

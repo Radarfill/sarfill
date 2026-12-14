@@ -9,4 +9,4 @@ labels: bug
 
 **How to reproduce** (command, patch IDs, commit)
 
-**Affects** — [ ] Data Kit  [ ] Track A  [ ] Track B  [ ] Track C  [ ] App
+**Affects** — [ ] Data Kit  [ ] Module 1  [ ] Module 2  [ ] Module 3  [ ] App

@@ -1,4 +1,4 @@
-# RadarFill env — Python 3.12. Recreate: uv venv --seed .venv && uv pip install -r requirements.txt
+# SARFill env — Python 3.12. Recreate: uv venv --seed .venv && uv pip install -r requirements.txt
 certifi==2026.10.19
 contourpy==1.4.0
 cycler==0.12.1

@@ -27,7 +27,7 @@
     <line x1="84" y1="432" x2="428" y2="432"/><line x1="124" y1="456" x2="388" y2="456"/>
   </g>
 </g>
-  <text x="490" y="300" font-family="Inter, DejaVu Sans, sans-serif" font-weight="800" font-size="112" letter-spacing="-3" fill="#0E2A23">Radar<tspan fill="#4C8F1F">Fill</tspan></text>
+  <text x="490" y="300" font-family="Inter, DejaVu Sans, sans-serif" font-weight="800" font-size="112" letter-spacing="-3" fill="#0E2A23">SAR<tspan fill="#4C8F1F">Fill</tspan></text>
   <text x="494" y="372" font-family="Inter, DejaVu Sans, sans-serif" font-weight="500" font-size="34" fill="#4B6A5F">Seeing crops through the clouds</text>
   <text x="494" y="440" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600" font-size="18" letter-spacing="2" fill="#B86E0A">SENTINEL-1 RADAR · SENTINEL-2 OPTICAL · PAST DATA ONLY</text>
 </svg>
