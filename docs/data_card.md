@@ -133,3 +133,5 @@ Not a single damaged or zero-byte `.npy` was found. Inventory: `outputs/starter/
 ```
 Outputs: `outputs/starter/{inventory.json,checks.csv,class_curves.csv,field_counts.csv}`, `outputs/validity_scan.parquet`, `outputs/figures/starter_*.png`.
 `field_counts.csv` was made by a one-off script. It will be replaced by `curves.parquet`.
+
+> **Data Kit v2 (14 Dec 2026):** the field-level tables built from this dataset, and all their numbers, are described in [dataset_overview.md](dataset_overview.md).

@@ -1,0 +1,5 @@
+# Cloud-mask step only (code/data_kit/cloud_masks.py). CPU build of PyTorch:
+#   uv pip install -r requirements-cloudmask.txt --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+omnicloudmask==1.8.1
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu

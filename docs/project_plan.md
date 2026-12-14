@@ -65,7 +65,7 @@ Both use conformal prediction, so the papers must claim different things.
 Shared code lives in `code/data_kit/conformal.py`; each paper cites the other.
 
 ## 3. Shared Data Kit v2 (Layer 0)
-**Status: waiting for the team's go-ahead.**
+**Status: built 14 Dec 2026** (decisions D-16 to D-29). Full description and numbers: [dataset_overview.md](dataset_overview.md).
 
 1. `curves.parquet`: field × date × sensor, following decisions D-16 to D-22.
 2. `fields.parquet`: patch, field, crop, fold, tile, region, area_ha, lon, lat, is_winter_crop, eroded.
