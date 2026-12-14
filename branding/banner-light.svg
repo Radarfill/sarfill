@@ -1,33 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640">
-  <rect width="1280" height="640" fill="#F3F7F4"/>
-  <g transform="translate(120 160) scale(0.625)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <title>SARFill: seeing crops through the clouds</title>
+  <defs></defs>
+  <rect width="1280" height="640" fill="#FFFFFF"/>
+  <g fill="none" stroke="#7A3FB8" stroke-width="18" stroke-opacity="0.08"><circle cx="1280" cy="640" r="160"/><circle cx="1280" cy="640" r="270"/><circle cx="1280" cy="640" r="380"/><circle cx="1280" cy="640" r="490"/><circle cx="1280" cy="640" r="600"/><circle cx="1280" cy="640" r="710"/><circle cx="1280" cy="640" r="820"/></g>
+  <g transform="translate(110 160) scale(0.625)">
   
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#143F33"/>
-      <stop offset="1" stop-color="#0A231C"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4E2384"/>
+      <stop offset="1" stop-color="#1C0A33"/>
     </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#22B45E"/>
+      <stop offset="1" stop-color="#86F0A6"/>
+    </linearGradient>
+    <clipPath id="half"><path d="M112 372 L372 112 C392 290 290 392 112 372 Z"/></clipPath>
+    <clipPath id="toLeaf"><path d="M240 240 L404 240 L404 404 L240 404 Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <!-- radar signal coming down from orbit -->
-  <g fill="none" stroke="#F2A33A" stroke-width="11" stroke-linecap="round">
-    <path d="M208.4 50.7 A74 74 0 0 0 303.6 50.7"/>
-    <path d="M186.6 76.7 A108 108 0 0 0 325.4 76.7" opacity=".55"/>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- optical half -->
+  <path d="M112 372 C92 194 194 92 372 112 L112 372 Z" fill="url(#leaf)"/>
+  <!-- radar waves travelling from the source toward the leaf (faint) -->
+  <g clip-path="url(#toLeaf)" fill="none" stroke="#FF6FB5" stroke-width="12" stroke-linecap="round" stroke-opacity="0.35">
+    <circle cx="404" cy="404" r="52"/>
+    <circle cx="404" cy="404" r="96"/>
   </g>
-  <!-- cloud hiding the season's peak -->
-  <path d="M190 200 a30 30 0 0 1 10-58 a44 44 0 0 1 82-12 a36 36 0 0 1 50 34 a26 26 0 0 1-6 51 H204 a28 28 0 0 1-14-15z" fill="#EAF2EE"/>
-  <!-- greenness curve: observed (green); the cloud gap filled by radar (amber dots) -->
-  <g fill="none" stroke-linecap="round">
-    <path d="M84.0 388.0 C139.4 388.0 167.1 307.3 206.0 263.5" stroke="#8FD14F" stroke-width="22"/>
-    <path d="M306.0 263.5 C344.9 307.3 372.6 388.0 428.0 388.0" stroke="#8FD14F" stroke-width="22"/>
-    <path d="M206.0 263.5 C220.5 247.2 236.5 236.0 256.0 236.0 C275.5 236.0 291.5 247.2 306.0 263.5" stroke="#F2A33A" stroke-width="16" stroke-dasharray="0.1 23"/>
+  <!-- radar half: waves fill the hidden half of the leaf -->
+  <g clip-path="url(#half)" fill="none" stroke="#FF6FB5" stroke-width="22">
+    <circle cx="404" cy="404" r="140"/>
+    <circle cx="404" cy="404" r="190"/>
+    <circle cx="404" cy="404" r="240"/>
+    <circle cx="404" cy="404" r="290"/>
+    <circle cx="404" cy="404" r="340"/>
   </g>
-  <!-- crop rows -->
-  <g stroke="#215444" stroke-width="7" stroke-linecap="round">
-    <line x1="84" y1="432" x2="428" y2="432"/><line x1="124" y1="456" x2="388" y2="456"/>
-  </g>
+  <path d="M372 112 C392 290 290 392 112 372" fill="none" stroke="#FF6FB5" stroke-width="5" stroke-opacity="0.55"/>
+  <!-- midrib and stem -->
+  <path d="M112 372 L372 112" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M112 372 L84 400" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round"/>
+  <!-- radar source -->
+  <circle cx="404" cy="404" r="18" fill="#FFFFFF"/>
 </g>
-  <text x="490" y="300" font-family="Inter, DejaVu Sans, sans-serif" font-weight="800" font-size="112" letter-spacing="-3" fill="#0E2A23">SAR<tspan fill="#4C8F1F">Fill</tspan></text>
-  <text x="494" y="372" font-family="Inter, DejaVu Sans, sans-serif" font-weight="500" font-size="34" fill="#4B6A5F">Seeing crops through the clouds</text>
-  <text x="494" y="440" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600" font-size="18" letter-spacing="2" fill="#B86E0A">SENTINEL-1 RADAR · SENTINEL-2 OPTICAL · PAST DATA ONLY</text>
+  <text x="480" y="300" font-family="Inter, DejaVu Sans, sans-serif" font-weight="800" font-size="116" letter-spacing="-3" fill="#C2257A">SAR<tspan fill="#17914A">Fill</tspan></text>
+  <text x="484" y="372" font-family="Inter, DejaVu Sans, sans-serif" font-weight="500" font-size="34" fill="#2A1248">Seeing crops through the clouds</text>
+  <text x="484" y="438" font-family="Inter, DejaVu Sans, sans-serif" font-weight="600" font-size="18" letter-spacing="2.5" fill="#6B34A8">SENTINEL-1 RADAR · SENTINEL-2 OPTICAL · PAST DATA ONLY</text>
 </svg>
