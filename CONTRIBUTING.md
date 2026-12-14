@@ -5,13 +5,13 @@
 2. **Branch from `main`** with a name like `<type>/<short-name>`, for example `feat/cloud-masks`, `fix/s1-nodata` or `docs/data-card`.
 3. **Commit small and often**, using [Conventional Commits](https://www.conventionalcommits.org/):
    `feat(data_kit): add field curve extraction`, `fix(module1): ...`, `docs: ...`.
-4. **Open a pull request** into `main`, fill in the template, and get **one review** from a teammate.
+4. **Open a pull request** into `main` and fill in the template. Once the CI check passes you can merge it yourself (squash and merge). A teammate review is encouraged but not required by GitHub.
 5. **Squash-merge** once checks pass. Nobody pushes directly to `main`.
 
 ## Where code goes
 | Folder | Owner |
 |---|---|
-| `code/data_kit/` | everyone. Changes need a review from **both** other members, because all modules depend on it |
+| `code/data_kit/` | everyone. Team agreement: ask **both** other members to look before merging, because all modules depend on it (not enforced by GitHub) |
 | `code/module1_reconstruction/`, `module2_classification/`, `module3_sowing/` | the module owner |
 | `code/app/` | everyone, one module each |
 
