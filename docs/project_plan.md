@@ -43,13 +43,41 @@ The shared rule stays the same: **past data only**, and the leak test must pass.
   - a rule with no labels: backscatter rises above its own recent mean and stays high for two passes, with a rain veto;
   - a rain-aware causal time-to-event model: probability the field is sown so far, plus an interval for the sowing date;
   - a full-season upper bound, to measure the cost of working live.
-- **Output:** weekly % of winter-crop area sown per region.
+- **Two sowing seasons in the same data:**
+  - **Autumn 2018, winter cereals** (the original target): soft wheat, winter barley, durum wheat, triticale. Radar starts on 1 October, after some sowing (P1).
+  - **Spring 2019, corn** (new, added 14 Dec 2026): 13,044 corn fields, sown in April–May 2019, when radar has covered every field for six months. There is no "radar starts too late" problem, so it is the cleaner test of the method. Céré'Obs tracks maize sowing too.
+- **Output:** weekly % of area sown per region and season.
+- **Evaluation ladder** (each level stands on its own, so Module 3 has results even if outside data never arrives):
+  - **Level A: inside PASTIS-R, always available.** Green-up-based pseudo ground truth, described below (strong for corn, weak for autumn cereals).
+  - **Level B: Céré'Obs regional curves**, if FranceAgriMer sends the files (P8). The weekly % sown per region is compared with the PASTIS-R estimate for the matching tile(s).
+  - **Level C: other datasets.** DWD (Germany) and SICKLE (India) field sowing dates test whether the method transfers.
+- **Level A in detail.** For each field, the **green-up date** is estimated *in hindsight* from the full-season clear-sky NDVI:
+  - **Green-up** is the first clear date after the bare-soil minimum where NDVI has risen by at least 0.1, or by 20% of the season's amplitude.
+  - Because of cloud gaps it is known only as an **interval**: from the last clear date before the rise to the first clear date after it. Fields where that interval is longer than 15 days are left out.
+  - **Feasibility, tested on the real tables (14 Dec 2026):**
+
+    | Crop | Fields | Green-up found | Within 15 days | Median green-up |
+    |---|---|---|---|---|
+    | Corn | 13,044 | 98% | **57% (~7,400 fields)** | 19 Jun 2019 |
+    | Winter barley | 2,755 | 74% | 22% | 24 Nov 2018 |
+    | Triticale | 1,205 | 75% | 22% | 9 Dec 2018 |
+    | Durum wheat | 1,686 | 55% | 27% | 1 Dec 2018 |
+    | Soft wheat | 8,174 | 61% | 15% | 11 Dec 2018 |
+  - **What it means:**
+    - Green-up is what 10 m optical data can see. It comes **several weeks after sowing**: corn is sown in late April–May but greens up in mid-June. It is therefore not a sowing date.
+    - It is still useful in three ways:
+      - as a **deadline**: a field must have been sown before it greened up, so a flag after green-up is wrong;
+      - as an **ordering**: fields flagged earlier should green up earlier (rank correlation);
+      - for **false flags** on permanent classes (meadow, vines, orchards), which are never sown.
+    - The sowing-to-green-up lag can be calibrated later with Céré'Obs (Level B) or the literature.
+    - It works well for **corn** and only weakly for **autumn cereals**, where November–December cloud blurs most fields. That is one more reason to add the corn season.
+  - This hindsight label is used **only to score** the live flags, never as an input. That is the same role the crop labels play, so the past-only rule is not broken.
 - **Experiments:**
-  - E1: live flags.
+  - E1: live flags, scored with Level A, for both seasons.
   - E2: does Module 1's filled optical help?
-  - E3: regional curve vs Céré'Obs, autumn 2018.
-  - E4: flags vs DWD (Germany) or SICKLE (India) field dates.
-- **External data:** ERA5 daily rainfall, Céré'Obs, DWD phenology, SICKLE.
+  - E3: regional curves vs Céré'Obs: autumn 2018 for cereals, spring 2019 for corn (Level B).
+  - E4: flags vs DWD (Germany) or SICKLE (India) field dates (Level C).
+- **External data:** ERA5 daily rainfall (done, `outputs/rain.parquet`), Céré'Obs (requested, P8), DWD phenology, SICKLE.
 
 ### Boundary between Modules 1 and 2
 Both use conformal prediction, so the papers must claim different things.
@@ -89,6 +117,7 @@ See `CLAUDE.md` → "Agreed file formats".
   4. **Use September optical data as a hint.** S2 has 2–3 dates in September in every tile. A bare, freshly worked soil signal can mark fields prepared before radar starts.
   5. **Leave rapeseed out of the autumn evaluation.** It is normally sown in late August and September, before radar exists (1,763 fields). Evaluate cereals: soft wheat 8,174, winter barley 2,755, durum wheat 1,686, triticale 1,205, mixed cereal 842.
   6. **Make the first October survey report the starting point** of the Céré'Obs comparison, so what was sown before radar starts is taken from the survey rather than guessed.
+  7. **Add spring corn as a second test.** Corn is sown in April–May 2019, when radar is fully available, so the autumn data gap doesn't apply. Report both seasons and treat autumn as the harder case.
 
 ### P2. Both documents say 124,422 parcels (Modules 1 and 3)
 - **What we measured:** 121,868 fields in INSTANCES, 35,917 of them void. That leaves **85,951 usable crop fields**, and **84,348** after the 25 px rule (D-16).
@@ -122,11 +151,22 @@ A live system would not know crop types in October.
   3. **ERA5 daily precipitation** for 4 small areas is under 100 MB. DWD phenology is small. For SICKLE, download only the plots and dates needed.
   4. **The 53.7 GB `PASTIS-R.zip` in Downloads** can be deleted once you confirm the team copy on Drive works. That frees more space than everything above needs. It's your decision; nothing will be deleted without asking.
 
+### P8. Céré'Obs data can't be reached from Sri Lanka (Module 3)
+- **What we found (14 Dec 2026):**
+  - FranceAgriMer's sites (the Céré'Obs portal, franceagrimer.fr and VisioNet) all return a firewall ("WAF") error from our connection, both from scripts and from a normal browser.
+  - The historical series very likely exist. The data.gouv.fr record for the maize history (weekly, by region, 2015–2023, Licence Ouverte) points to a VisioNet file named `SCR-GRC-CEREOBS_M_depuis_2015`, which suggests per-crop files since 2015.
+- **Fixes:**
+  1. Email FranceAgriMer and ask for the files. A draft is in [outreach/email_franceagrimer_cereobs.md](outreach/email_franceagrimer_cereobs.md); send it from a university address with the supervisors in CC.
+  2. Ask the supervisors whether they know someone in France who can download from VisioNet.
+  3. Don't wait: Level A (green-up-based pseudo ground truth) needs no outside data. Céré'Obs becomes Level B whenever it arrives.
+
 ## 6. Timeline
 
 | When | What |
 |---|---|
-| 15–28 Dec | Data Kit v2 (once approved) |
+| 14 Dec | Data Kit v2 built (PR #3) |
+| by 20 Dec | Email FranceAgriMer for Céré'Obs data (P8) |
 | ~6 Jan | Module 1 decision gate; Modules 2 and 3 run first pilots |
+| by ~10 Jan | Every module runs its simplest baseline end to end and passes the leak test: carry-forward (M1), Random Forest at each cut-off (M2), persistence rule scored with Level A (M3) |
 | Jan – mid-Apr | Layer 1: three independent papers |
 | mid-Apr – May | Layer 2: the SARFill app, one view per module |
