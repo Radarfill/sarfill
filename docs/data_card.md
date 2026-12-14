@@ -1,4 +1,4 @@
-# Data card — PASTIS-R (RadarFill, Layer 0)
+# Data card — PASTIS-R (SARFill, Layer 0)
 
 _First version: 2026-10-20 (Week 1). Every number below was measured on our local copy unless marked **(docs)**, meaning it comes from the official documentation and has not been re-checked by us._
 
@@ -82,7 +82,7 @@ Not a single damaged or zero-byte `.npy` was found. Inventory: `outputs/starter/
   - S1A: 682 of 169,450 acquisitions have some zero pixels, none more than half missing.
   - S1D: 810 of 169,587 have some; 38 are more than half missing, almost all on **S1D 2019-01-04** (62 patches, about 54% missing on average).
   - Treated as no-data (D-06).
-- **Signals look right per class.** Rapeseed VV and VH rise by about 5 dB in May–June, when it flowers and forms pods. Wheat VV dips during heading. Dense canopies raise VH. So radar does carry crop information through cloudy periods, which is what RadarFill relies on.
+- **Signals look right per class.** Rapeseed VV and VH rise by about 5 dB in May–June, when it flowers and forms pods. Wheat VV dips during heading. Dense canopies raise VH. So radar does carry crop information through cloudy periods, which is what SARFill relies on.
 - **float16 precision** is about 0.01 dB near −10 dB. That's negligible next to speckle, but convert to float32 before doing any arithmetic.
 
 ## 8. Labels
@@ -115,13 +115,13 @@ Not a single damaged or zero-byte `.npy` was found. Inventory: `outputs/starter/
 
 - Class names follow the official PASTIS order **(docs)**. Check them against the release README.
 - **Imbalance:** 56.8 : 1 by fields (Meadow vs Potatoes), 65 : 1 by pixels. Report macro-F1 and per-class results.
-- **Smallest classes per fold:** Potatoes has 90–146 fields per fold and Sorghum 113–206. Per-class calibration on the validation fold (fold 4) will be noisy for those (relevant to Track C).
+- **Smallest classes per fold:** Potatoes has 90–146 fields per fold and Sorghum 113–206. Per-class calibration on the validation fold (fold 4) will be noisy for those (relevant to Module 2 calibration).
 - **Field size:** median 139 px (1.4 ha). 5% are under 32 px, 1,603 fields are under 25 px, and 12,869 are under 50 px. Grapevine and orchard fields are small (median 65 and 83 px), so mixed edge pixels matter for them (see open questions).
 - Counts per field: `outputs/starter/field_counts.csv`.
 
-## 9. Known risks for RadarFill
+## 9. Known risks for SARFill
 1. **No cloud mask.** Optical gaps must be detected by us, and any mask errors feed straight into Tracks A–C.
-2. **Invalid S2 pixels are concentrated in tile t30uxv.** The amount of missing data differs by tile, so Track C's stratification by gap length should also be checked by tile.
+2. **Invalid S2 pixels are concentrated in tile t30uxv.** The amount of missing data differs by tile, so gap-stratified calibration (Modules 1 and 2) should also be checked by tile.
 3. **Radar coverage starts on 2018-10-01.** The earliest optical dates can't be filled using only past radar.
 4. **Label quality:** 29% of fields are void, and the labels come from farmers' declarations, so some noise is expected.
 5. **Spatial dependence:** patches inside a tile are near each other. Folds are by patch, not by region, so the test scores may be optimistic.

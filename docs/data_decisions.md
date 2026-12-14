@@ -26,16 +26,23 @@ Never edit an old entry in place. Add a new entry that supersedes it.
 | D-13 | 2026-10-20 | Folds come from metadata `Fold`: train 1–3, validate 4, test 5, rotated ×5. Scaling statistics come from training folds only. The official NORM files are not used for scaling (they are per fold, not per training split). | Rule 3; crop fields per fold 16.6k–17.6k | agreed (rule 3) |
 | D-14 | 2026-10-20 | The rough cloud flag in the starter script (B2 > 2000) is only for choosing a display date and drawing plots. It is never used in any data product. | It's a heuristic, not a mask | agreed |
 | D-15 | 2026-10-20 | The differences between field counts (121,868 in INSTANCES vs 124,422 in the docs vs 152,397 N_Parcel) are noted but not acted on. We use INSTANCES. | `outputs/starter/field_counts.csv` | provisional |
+| D-16 | 2026-12-14 | **Minimum field size:** keep a field only if its untrimmed size is ≥ 25 px (0.25 ha). Closes OQ-01. | 85,951 → 84,348 fields (1,603 dropped); no crop loses more than 5.1% (grapevine), below the 20% safety line | agreed |
+| D-17 | 2026-12-14 | **Edge trimming:** average over the field shrunk by 1 px (4-neighbour erosion). If fewer than 10 px remain, use the untrimmed field and set `eroded = False`. Closes OQ-02. | 2,053 kept fields fall back to untrimmed | agreed |
+| D-18 | 2026-12-14 | **Cloud rule:** average S2 bands over clear pixels only (not cloud, not shadow, not invalid). A field-date counts as observed if `cloud_frac` ≤ 0.10; otherwise the row is kept with empty band values. `cloud_frac` is always stored. Mask by OmniCloudMask, checked by eye on ~20 images first. Closes OQ-03. | Lets each module apply a stricter or looser rule without rebuilding the table | agreed (mask method still to be piloted) |
+| D-19 | 2026-12-14 | **Radar field average:** convert VV and VH from dB to linear power, average over the field's valid pixels, convert back to dB; recompute `ratio = VV − VH` from the averages. No speckle filter. Closes OQ-04. | Physically correct; standard in the literature | agreed |
+| D-20 | 2026-12-14 | **Orbits:** S1A and S1D are kept as separate rows (`sensor` column) and are never merged into one series. Closes OQ-06. | The two orbits look from different angles | agreed |
+| D-21 | 2026-12-14 | **Window and cut-off grid:** 2018-09-01 to 2019-10-31; cut-off dates on the 1st and 15th of each month. Module 3's live replay uses every S1 pass as a cut-off instead. Closes OQ-07. | S2 ends 2019-10-27 | agreed |
+| D-22 | 2026-12-14 | **Negative S2 values** stay invalid (D-07) for now; check later where they occur spatially. OQ-05 stays open for that check. | 2.6% of S2 pixels | agreed (provisional rule kept) |
 
 ## Open questions (decide before building `curves.parquet`)
 | ID | Question | Notes / options |
 |---|---|---|
-| OQ-01 | Minimum field size | 5% of fields are under 32 px and 12,869 are under 50 px; grapevine and orchard fields are small. Options: 10 / 25 / 50 px after erosion. Check what each costs per class. |
-| OQ-02 | Erode field edges by 1 px? | Reduces mixed pixels at edges, but very small fields would disappear. Interacts with OQ-01. |
-| OQ-03 | Cloud mask method and the `cloud_frac` cut-off for a field-date to count as observed | OmniCloudMask is planned. Options for the cut-off: 0 / 0.1 / 0.3. Also decide how to handle cloud shadow. |
-| OQ-04 | How to average radar over a field | Average in linear power then convert to dB (physically correct) vs average the dB values directly. Also: whether to apply a speckle filter. |
+| ~~OQ-01~~ | Minimum field size | 5% of fields are under 32 px and 12,869 are under 50 px; grapevine and orchard fields are small. Options: 10 / 25 / 50 px after erosion. Check what each costs per class. **Closed by D-16.** |
+| ~~OQ-02~~ | Erode field edges by 1 px? | Reduces mixed pixels at edges, but very small fields would disappear. Interacts with OQ-01. **Closed by D-17.** |
+| ~~OQ-03~~ | Cloud mask method and the `cloud_frac` cut-off for a field-date to count as observed | OmniCloudMask is planned. Options for the cut-off: 0 / 0.1 / 0.3. Also decide how to handle cloud shadow. **Closed by D-18.** |
+| ~~OQ-04~~ | How to average radar over a field | Average in linear power then convert to dB (physically correct) vs average the dB values directly. Also: whether to apply a speckle filter. **Closed by D-19.** |
 | OQ-05 | Negative S2 values | Is "invalid" too strict for slightly negative reflectance over water or shadow? Check where they occur spatially. |
-| OQ-06 | S1A, S1D or both | The two orbits view at different angles, so don't mix them in one series without a reason. |
-| OQ-07 | Season window and cut-off grid | S2 ends 2019-10-27 and S1 ends 2019-12-04. Pick the grid of cut-off dates t for early classification (e.g. monthly or every 10 days). |
+| ~~OQ-06~~ | S1A, S1D or both | The two orbits view at different angles, so don't mix them in one series without a reason. **Closed by D-20.** |
+| ~~OQ-07~~ | Season window and cut-off grid | S2 ends 2019-10-27 and S1 ends 2019-12-04. Pick the grid of cut-off dates t for early classification (e.g. monthly or every 10 days). **Closed by D-21.** |
 | OQ-08 | Licence, citation, and σ⁰ vs γ⁰ | Fill in from the official release page and paper. |
 | OQ-09 | Spatial leakage | Folds split by patch; patches in the same tile can be neighbours. Is extra test-by-tile reporting needed? |

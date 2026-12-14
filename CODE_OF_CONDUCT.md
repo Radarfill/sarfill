@@ -1,6 +1,6 @@
 # Code of Conduct
 
-RadarFill is a small academic team, and we want it to be a respectful place to work and learn.
+SARFill is a small academic team, and we want it to be a respectful place to work and learn.
 
 ## We commit to
 - Being kind and constructive in reviews and discussions. Critique the work, not the person.

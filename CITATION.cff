@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below, and also cite the PASTIS-R dataset."
-title: "RadarFill: early-season crop recognition from satellite time series under cloud cover"
+title: "SARFill: cloud-robust crop monitoring with Sentinel-1 radar and past optical observations"
 type: software
 authors:
-  - name: "The RadarFill Team"
+  - name: "The SARFill Team"
     affiliation: "Faculty of Information Technology, University of Moratuwa"
 license: MIT
-repository-code: "https://github.com/radarfill/radarfill"
+repository-code: "https://github.com/Radarfill/sarfill"
 date-released: "2026-11-03"
 keywords:
   - remote sensing

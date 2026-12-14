@@ -1,41 +1,49 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="branding/banner.png">
-    <img src="branding/banner-light.png" alt="RadarFill: seeing crops through the clouds" width="720">
+    <img src="branding/banner-light.png" alt="SARFill: seeing crops through the clouds" width="720">
   </picture>
 </p>
 
-# RadarFill
+# SARFill
 
-**Early-season crop recognition from satellite time series under cloud cover.**
+**Cloud-robust crop monitoring with Sentinel-1 radar and past optical observations.**
 
-Clouds punch holes in each field's optical (Sentinel-2) greenness curve. RadarFill fills those gaps with radar (Sentinel-1), which sees through clouds, using **past data only**. It then names crops weeks earlier and checks that the model's confidence is honest.
+Clouds hide each field's optical (Sentinel-2) greenness curve, often for weeks and often exactly when the crop changes fastest. Radar (Sentinel-1) sees through clouds. SARFill uses radar and **past data only** to fill the hidden greenness with honest uncertainty bands, name crops early with confidence that can be trusted, and flag sowing as it happens.
 
-Final-year research project, BSc (Hons) IT, Faculty of Information Technology, University of Moratuwa (Nov 2026 – Jun 2027).
+Final-year research project by Team Outliers, BSc (Hons) IT, Faculty of Information Technology, University of Moratuwa (Nov 2026 – Jun 2027).
+Supervisors: Dr. M. F. M. Firdhous and Mrs. K. A. Dilini T. Kulawansa.
 
 ## Project structure
 
 | Layer | When | What |
 |---|---|---|
-| **0: Data Kit** | Nov | Shared field curves, folds, cut-off function, leak test |
-| **1: Research tracks** | Dec – mid-Apr | Three independent tracks, one paper each |
-| **2: RadarFill app** | mid-Apr – May | FastAPI + React/MapLibre; each member builds one module |
+| **0: Data Kit** | Nov – Dec | Shared field curves, fields and gaps tables, folds, cut-off function, leak test, conformal tools |
+| **1: Research modules** | Dec – mid-Apr | Three independent modules, one paper each |
+| **2: SARFill app** | mid-Apr – May | FastAPI + React/MapLibre; each member builds the view for their module |
 
-The three research tracks:
-- **Track A: gap filling.** Past-only, radar-guided filling of cloud gaps, with calibrated uncertainty (± bands).
-- **Track B: early recognition.** Fill vs fuse, an observation-aware classifier, and the earliest reliable date.
-- **Track C: gap-aware trust.** Gap-conditional calibration and gap-stratified (Mondrian) conformal prediction sets.
+The three modules:
+
+| Module | Owner | Question |
+|---|---|---|
+| **1: Reconstruction** | Gunawardana T.U.D. | Fill cloud-hidden NDVI/NDRE from radar and past optical data only, with uncertainty bands that stay honest per gap length, growth stage, crop and hidden events, and refuse when unsure |
+| **2: Classification and trust** | Gurusinghe W.A.L.M. (lead) | Recognise crops early (fill vs fuse, observation-aware classifier, earliest reliable date) with gap-aware calibrated confidence and conformal prediction sets |
+| **3: Live sowing detection** | Gunathunga G.A.J.H. | Flag sowing at every Sentinel-1 pass from past passes only, and roll field flags up into weekly regional "% sown" checked against official surveys |
+
+The full plan is in [docs/project_plan.md](docs/project_plan.md).
 
 ## Repository layout
 
 ```
-code/data_kit/   shared Layer-0 code (loading, checks, curves, folds, leak test)
-code/member_a/   Track A        code/member_b/   Track B        code/member_c/   Track C
-code/app/        Layer-2 application
-docs/            data card, data decisions log, papers
-notebooks/       exploration
-outputs/         generated tables and figures (not committed)
-dataset/         raw data (not committed; see below)
+code/data_kit/                 shared Layer-0 code (loading, checks, curves, folds, cut-off, leak test)
+code/module1_reconstruction/   Module 1
+code/module2_classification/   Module 2
+code/module3_sowing/           Module 3
+code/app/                      Layer-2 application
+docs/                          data card, data decisions log, project plan
+notebooks/                     exploration
+outputs/                       generated tables and figures (not committed)
+dataset/                       raw data (not committed; see below)
 ```
 
 ## Getting started
