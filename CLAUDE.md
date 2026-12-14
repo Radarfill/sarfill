@@ -73,21 +73,27 @@ FYP/
 
 ## Agreed file formats
 - outputs/curves.parquet (Data Kit): patch, field, crop, fold, sensor (S2/S1A/S1D), date, n_pix, eroded, cloud_frac,
-  ndvi, B2..B12 | VV, VH, ratio
-- outputs/fields.parquet (Data Kit): patch, field, crop, fold, tile, region, area_ha, lon, lat, is_winter_crop, eroded
-- outputs/gaps.parquet (Data Kit): patch, field, gap_start, gap_end, length_days, season
+  missing_frac, ndvi, ndre, B2..B12 (reflectance 0–1) | VV, VH, ratio (dB)
+- outputs/fields.parquet (Data Kit): patch, field, crop, crop_name, fold, tile, region, area_ha, n_pix_field, n_pix,
+  eroded, lon, lat, x_l93, y_l93, is_winter_crop, is_permanent
+- outputs/gaps.parquet (Data Kit): patch, field, gap_start, gap_end, n_missed, first_missed, last_missed, open,
+  length_days, season
+- outputs/rain.parquet (Data Kit): patch, date, rain_mm, cell_lat, cell_lon
 - fills.parquet (Module 1): field, cutoff_date, date, method, mean, lo90, hi90, event_flag, abstain
 - preds.parquet (Module 2): field, cutoff_date, model, p_crop1..p_crop18
 - calibrated.parquet (Module 2): field, cutoff_date, gap_bucket, p_calibrated..., conformal_set, set_size
 - sowing.parquet (Module 3): field, pass_date, orbit, p_sown, flag, date_lo, date_hi
 - progress.parquet (Module 3): region, week, pct_sown, n_fields, area_ha
 
-## Current phase: Layer 0 v2 (Dec 2026)
-Done: dataset verified, data card, validity scan, decisions D-01..D-22, repo + CI.
-Next (waiting for team go-ahead): cloud-mask pilot (OmniCloudMask) → curves/fields/gaps tables → cut-off + leak test
-(S2 dates and S1 passes) → conformal.py → ERA5 rainfall join for Module 3.
+## Current phase: Layer 0 v2 built (Dec 2026) → Layer 1 starts
+Done: dataset verified, data card, decisions D-01..D-28, repo + CI, cloud masks (OmniCloudMask, all S2 images),
+fields/curves/gaps/rain tables, cutoff.py + leak test, conformal.py (tests run in CI). Overview: docs/dataset_overview.md.
+Rebuild: cloud_masks.py → build_tables.py → rainfall.py → overview.py (all in code/data_kit/).
+Every module reads curves through cutoff.py and must pass leak_test() before reporting results.
+Open: OQ-05 (negative S2 values), OQ-08 (licence details), OQ-09 (spatial leakage), OQ-10 (admin regions).
 
 ## Environment
 Python 3.12 venv in FYP/.venv managed with uv (`uv pip install -r requirements.txt`).
-Packages: numpy, pandas, geopandas, matplotlib, pyarrow (+ later omnicloudmask, lightgbm, torch, scikit-learn).
+Packages: requirements.txt (numpy, pandas, geopandas, matplotlib, pyarrow, scipy, scikit-learn, pytest);
+requirements-cloudmask.txt (omnicloudmask + CPU torch) for the cloud-mask step only. Tests: `.venv/bin/python -m pytest`.
 Explain commands briefly before running long jobs.
