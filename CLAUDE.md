@@ -89,7 +89,7 @@ FYP/
 - outputs/temperature.parquet (Data Kit): patch, date, t_mean, t_min, t_max, cell_lat, cell_lon (°C)
 - fills.parquet (Module 1): field, cutoff_date, date, method, mean, lo90, hi90, lo90_b, hi90_b (second piece of the band,
   empty if one piece), p_event, event_flag (a change is possible, known on the day), abstain
-- preds.parquet (Module 2): field, cutoff_date, model, p_crop1..p_crop18
+- preds.parquet (Module 2): patch, field, fold, cutoff_date, model, seed, hidden_days, p_crop1..p_crop18 (D-43; folder outputs/module2/preds/)
 - calibrated.parquet (Module 2): field, cutoff_date, gap_bucket, p_calibrated..., conformal_set, set_size
 - sowing.parquet (Module 3): field, pass_date, orbit, p_sown, flag, date_lo, date_hi
 - progress.parquet (Module 3): region, week, pct_sown, n_fields, area_ha

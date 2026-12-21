@@ -49,6 +49,28 @@ _For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.m
 
 **Done when:** five models write the same file format, and hiding 45 days costs 3 points or fewer.
 
+> **Four of five models done, 21 December 2026.** [`train.py`](../code/module2_classification/train.py) trains linear, forest, boosting and network on folds 1–3. Each training field also gets one practice copy with 15, 30, 45 or 60 days of clear images hidden, picked at random per field (D-38). The script predicts fold 4 as-is and with 45 days hidden, and writes one probability file per date, model and seed to `outputs/module2/preds/` (D-43). It covers 26 dates × 4 models × 3 seeds = 312 files, 945 MB, in about 2.3 hours on the laptop. The scores are in `outputs/module2/train_log.json`.
+>
+> ```bash
+> .venv/bin/python -W ignore::UserWarning code/module2_classification/train.py
+> ```
+>
+> **Cloud cost** (fold-4 fields with a clear image in the last 20 days, accuracy seen as-is minus accuracy with 45 days hidden):
+> - **1 December 2018 → 15 October 2019:** forest, boosting and network stay at 3 points or fewer on every date and seed (worst 2.9). Linear goes over on three winter dates: 15 Dec 3.8, 1 Jan 5.7, 15 Feb 3.5.
+> - **October and November 2018:** costs of 4–22 points. This is expected, not a failure. Images start on 17 September, so hiding 45 days removes *all* optical images on 1 and 15 October, and all of them for 57% of fields on 1 November. The model then has radar only. These dates show what radar alone gives, so report them separately.
+>
+> **Luck:** the three seeds agree closely. The median spread is 0.4 points of macro-F1 and 0.2 points of accuracy; the largest is 6.7 and 3.0.
+>
+> **Over the season** (mean macro-F1 of the best model):
+>
+> | Date | 1 Oct | 1 Jan | 1 Apr | 1 Jun | 1 Aug | 1 Oct 2019 |
+> |---|---|---|---|---|---|---|
+> | Macro-F1 | 0.24 (boosting) | 0.38 (network) | 0.48 (network) | 0.62 (network) | 0.75 (linear) | 0.78 (linear) |
+>
+> Network leads until June; linear leads from July. Boosting is weakest late in the season (0.66). Accuracy on recent fields rises from about 0.60 to 0.89. Accuracy is much higher than macro-F1 because rare crops are often wrong; step 3 deals with that.
+>
+> **Still to do:** the fifth, sequence model, and the network's convergence warning (60 rounds may be too few).
+
 ## Step 3. The trust layer (by 14 February)
 - Create `trust.py` from `ledger()` and `pick()` in `pilot_method.py`.
 - Split fold 4 by patch: half for tuning, half for setting the limits.
