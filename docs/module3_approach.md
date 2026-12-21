@@ -230,7 +230,7 @@ These fields are not missing data. They tell us that the heat value is too high 
 | PASTIS-R | Fields, crops, radar and optical images, four regions | Ready |
 | ERA5 rain and temperature | Rain to explain radar jumps, heat to estimate corn sowing | Ready (`rain.parquet`, `temperature.parquet`) |
 | **Céré'Obs maize**, spring 2019, weeks 14–24 | Weekly share of area sown and emerged, per region | **Public** on [data.gouv.fr](https://www.data.gouv.fr/datasets/64930488d4141f679ae78d17) (Licence Ouverte 2.0), but the file sits on FranceAgriMer's servers, which block us. A copy is asked for in the same email |
-| **Céré'Obs wheat and barley**, autumn 2018, weeks 36–50 | The same, for winter cereals | **Not public.** Requested by email ([outreach/email_franceagrimer_cereobs.md](outreach/email_franceagrimer_cereobs.md)); approved by the supervisors |
+| **Céré'Obs wheat and barley**, autumn 2018, weeks 36–50 | The same, for winter cereals | **Not public.** Requested by email on 21 Dec 2026 ([outreach/email_franceagrimer_cereobs.md](outreach/email_franceagrimer_cereobs.md)) |
 | DWD crop records (Germany) | Observed sowing and growth dates on the same fields, including maize; could check the heat value | Open data, backup, not downloaded yet |
 | SICKLE (India) | Field sowing dates in another country | Optional |
 
@@ -256,7 +256,7 @@ These fields are not missing data. They tell us that the heat value is too high 
 | When | What | Who |
 |---|---|---|
 | 21 Dec 2026 | Proposal approved; Céré'Obs email approved by the supervisors | done |
-| As soon as possible | Send the Céré'Obs email from a university address, supervisors in CC; write the date in the email file | team lead |
+| 21 Dec 2026 | Céré'Obs email sent, supervisors in CC. Follow up in mid-January if there is no reply | done |
 | ~~10 Jan~~ done 21 Dec | Run the check behind Figure 3 (Finding 8) | done |
 | By 10 Jan 2027 | Read Chen et al. 2025 in full. Redraw Figure 3 per region with spread dates. Add the crop-mix calendar and the Bayesian baseline. Look for real sowing dates in the DWD records. Check the heat value in Normandy | Module 3 owner |
 | Jan – mid-Apr | Experiments for RQ1–RQ5 under the fair-testing rule, then the paper. Add the Céré'Obs comparison when the data arrives | Module 3 owner |

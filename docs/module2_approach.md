@@ -1,6 +1,6 @@
 # Module 2: the new approach
 
-_**Proposal, 15 December 2026,** by the Module 2 owner (Gurusinghe W.A.L.M.), for the supervisors to accept or change. Until it is approved, the plan in [project_plan.md](project_plan.md) stays in force. Short PDF version: [SARFill_Module2_Proposal.pdf](proposals/SARFill_Module2_Proposal.pdf). How to build it, step by step: [module2_guide.md](module2_guide.md)._
+_**Approved** by the supervisors (confirmed by the team lead on 21 December 2026). Written 15 December 2026 by the Module 2 owner (Gurusinghe W.A.L.M.). It replaces the old Module 2 plan in [project_plan.md](project_plan.md) wherever the two differ. The crop groups (D-37) and the five pass marks (section 4) still need written agreement before fold 5 is opened (guide, step 0). The PDF's cover still says "not approved yet" because it was written before the decision. Short PDF version: [SARFill_Module2_Proposal.pdf](proposals/SARFill_Module2_Proposal.pdf). How to build it, step by step: [module2_guide.md](module2_guide.md)._
 
 ## 1. The short version
 
@@ -128,6 +128,6 @@ Trained on folds 1–2, limits set on fold 3, checked on 17,164 fields of fold 4
 
 ## 10. Next steps
 
-1. Supervisors accept or change this proposal, the crop groups and the pass marks (by 10 January 2027).
+1. ~~Supervisors accept or change this proposal~~ approved 21 Dec 2026. Still to confirm in writing: the crop groups and the pass marks (by 10 January 2027).
 2. Read Han et al. 2026 in full and rebuild its accept-or-delay rule as a baseline.
 3. January–February: full method, RQ1 and RQ2. From March: crop groups, then the crop map, for Module 3; RQ3–RQ6. Mid-April: fold 5 and the paper.
