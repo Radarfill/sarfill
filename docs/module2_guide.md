@@ -34,6 +34,13 @@ _For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.m
 
 **Done when:** the leak test passes on every date you use.
 
+> **Done, 21 December 2026.** [`features.py`](../code/module2_classification/features.py) builds the features for all 28 cut-off dates (D-21), each with 0, 15, 30, 45 and 60 days of clear images hidden (D-38). The leak test passed on a sample of 30 patches before every table was written; results are in `outputs/module2/features/leak_log.json`. The tests in `code/module2_classification/tests/` run in CI on synthetic data, and check that a pipeline that looks a month ahead is caught. The features equal the pilot's, plus the month of the cut-off itself: the pilot dropped rows dated exactly on t, which the rule allows. Folds 1–4 only; fold 5 needs `--exam`.
+>
+> ```bash
+> .venv/bin/python code/module2_classification/features.py --hide 0 15 30 45 60
+> ```
+> About 7 minutes and 3.8 GB in `outputs/module2/features/` (not committed). The first two dates (1 and 15 September 2018) are empty: no image exists before 17 September.
+
 ## Step 2. Classifiers with cloud practice (by 31 January)
 - Create `train.py`. Train the four pilot models on folds 1–3, each with hidden-image copies.
 - Add **one sequence model** made for satellite data (for example a small temporal transformer). Use a free online GPU if the laptop is too slow. Give it one week at most.
