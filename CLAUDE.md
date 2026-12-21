@@ -10,24 +10,31 @@ GitHub: https://github.com/Radarfill/sarfill (org kept as "Radarfill").
 
 - Layer 0 (Nov – Dec, all): shared Data Kit — field curves, fields/gaps tables, folds, cut-off function, leak test, conformal tools.
 - Layer 1 (Dec – mid-Apr): three independent research modules, one paper each
-  - **Module 1 — Reconstruction** (Gunawardana T.U.D., 224063X): event-aware, uncertainty-calibrated past-only
-    reconstruction of cloud-gapped NDVI/NDRE. Group-wise (Mondrian) conformal / CQR **intervals** per gap length ×
-    growth stage × crop; coverage on gaps hiding events (emergence, harvest); fill-or-abstain risk–coverage;
-    price of past-only (same model two-sided vs past-only). Baseline ladder: carry-forward → crop curve →
-    single-date radar → past-only sequence model → two-sided (+ AGFlow's PASTIS-R numbers).
+  - **Module 1 — Reconstruction** (Gunawardana T.U.D., 224063X; approach approved 15 Dec 2026, docs/module1_approach.md):
+    past-only reconstruction of cloud-gapped NDVI/NDRE whose 90% band holds even when the cloud hides a sudden
+    change (|ΔNDVI| ≥ 0.3). Event-aware = label-conditional conformal over drop / no big change / rise; compared with
+    one band, CQR, grouped CQR, CP-MDA. Also: price of past-only, unseen-region test, fill-or-abstain. Coverage is
+    reported by gap, stage, crop and region separately (no guarantee per combination). Baseline ladder: carry-forward →
+    crop curve → single-date radar → past-only without radar → past-only with radar → two-sided (+ AGFlow's numbers).
   - **Module 2 — Classification and trust** (Gurusinghe W.A.L.M., 224066J, lead): early crop recognition
     (fill vs fuse, observation-aware classifier, earliest reliable date) **plus** gap-aware trust (moved here from
     the old Track C): calibration by gap bucket (ECE, gap-conditional temperature scaling) and gap-stratified
     Mondrian conformal **prediction sets** over crop labels; safe set; risk–coverage for classification.
     Delivers the crop map Module 3 needs from ~March.
-  - **Module 3 — Live sowing detection** (Gunathunga G.A.J.H., 224062T): at every Sentinel-1 pass, flag fields
-    sown since the last pass from past passes only (rule baseline, rain-aware causal time-to-event model,
-    full-season upper bound); weekly regional "% of winter-crop area sown" vs Céré'Obs (autumn 2018);
-    field-level check vs DWD / SICKLE dates; does Module 1's filled optical help (E2)?
+    **Upgrade proposed 15 Dec 2026, not approved yet** (docs/module2_approach.md): classifier = swappable part; trust layer
+    answers crop / crop group / "not sure yet"; main test = unseen region; exam with pass marks fixed before fold 5.
+  - **Module 3 — Live sowing detection** (Gunathunga G.A.J.H., 224062T; approach approved 21 Dec 2026,
+    docs/module3_approach.md, docs/proposals/SARFill_Module3_Proposal.pdf): main result = live share of a region
+    sown, from past radar passes only, tested leave-one-region-out against the plain calendar, the **crop-mix
+    calendar** (must beat it before claiming radar sees sowing) and past clear images; then vs Céré'Obs.
+    Main signal = VV/VH ratio (rain-robust). Field answer = sown / not sown / "not sure yet". Baselines: ratio rule,
+    CuSum, Bayesian change detection. Two seasons: spring 2019 corn (dates from heat counted back from green-up,
+    always 3 heat values, D-35, D-41) and autumn 2018 cereals (needs Céré'Obs). Final test = fold 5 of the
+    held-out region only (D-40). Also: cost of live vs full season; does Module 1's filled optical help (E2)?
 - Layer 2 (mid-Apr – May, all): SARFill app (FastAPI + React/MapLibre), each member builds the view for their module.
 
 ### Boundary between Module 1 and Module 2 (both use conformal prediction)
-Module 1 claims **intervals on NDVI values** (regression), grouped by gap × stage × crop, including event gaps.
+Module 1 claims **bands on NDVI values** (regression), calibrated per hidden change (drop / none / rise).
 Module 2 claims **sets of crop labels** (classification), grouped by gap bucket, and uses them to define the
 earliest reliable date. Shared code lives in `code/data_kit/conformal.py`; each paper cites the other.
 
@@ -79,16 +86,18 @@ FYP/
 - outputs/gaps.parquet (Data Kit): patch, field, gap_start, gap_end, n_missed, first_missed, last_missed, open,
   length_days, season
 - outputs/rain.parquet (Data Kit): patch, date, rain_mm, cell_lat, cell_lon
-- fills.parquet (Module 1): field, cutoff_date, date, method, mean, lo90, hi90, event_flag, abstain
+- outputs/temperature.parquet (Data Kit): patch, date, t_mean, t_min, t_max, cell_lat, cell_lon (°C)
+- fills.parquet (Module 1): field, cutoff_date, date, method, mean, lo90, hi90, lo90_b, hi90_b (second piece of the band,
+  empty if one piece), p_event, event_flag (a change is possible, known on the day), abstain
 - preds.parquet (Module 2): field, cutoff_date, model, p_crop1..p_crop18
 - calibrated.parquet (Module 2): field, cutoff_date, gap_bucket, p_calibrated..., conformal_set, set_size
 - sowing.parquet (Module 3): field, pass_date, orbit, p_sown, flag, date_lo, date_hi
 - progress.parquet (Module 3): region, week, pct_sown, n_fields, area_ha
 
 ## Current phase: Layer 0 v2 built (Dec 2026) → Layer 1 starts
-Done: dataset verified, data card, decisions D-01..D-28, repo + CI, cloud masks (OmniCloudMask, all S2 images),
+Done: dataset verified, data card, decisions D-01..D-39, repo + CI, cloud masks (OmniCloudMask, all S2 images),
 fields/curves/gaps/rain tables, cutoff.py + leak test, conformal.py (tests run in CI). Overview: docs/dataset_overview.md.
-Rebuild: cloud_masks.py → build_tables.py → rainfall.py → overview.py (all in code/data_kit/).
+Rebuild: cloud_masks.py → build_tables.py → rainfall.py → temperature.py → overview.py (all in code/data_kit/).
 Every module reads curves through cutoff.py and must pass leak_test() before reporting results.
 Open: OQ-05 (negative S2 values), OQ-08 (licence details), OQ-09 (spatial leakage), OQ-10 (admin regions).
 

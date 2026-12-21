@@ -44,7 +44,7 @@ def patch_cells():
 def fetch(cells):
     q = {"latitude": ",".join(f"{a:.2f}" for a, _ in cells), "longitude": ",".join(f"{b:.2f}" for _, b in cells),
          "start_date": START, "end_date": END, "daily": "precipitation_sum", "models": "era5", "timezone": "UTC"}
-    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "sarfill-datakit"})
+    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "python-urllib"})
     with urllib.request.urlopen(req, timeout=60) as r:
         data = json.load(r)
     return data if isinstance(data, list) else [data]

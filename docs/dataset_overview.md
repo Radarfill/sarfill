@@ -191,6 +191,10 @@ The centre coordinates are in both WGS84 (lon/lat) and Lambert-93 metres. `regio
 
 `patch, date, rain_mm, cell_lat, cell_lon`. ERA5 daily rainfall, 1 Sep 2018 to 31 Dec 2019, from 115 grid cells (D-28). Annual totals per tile are 700–910 mm. For a radar pass on day *d*, use rain up to day *d* − 1.
 
+### `temperature.parquet`: one row per patch × day (1,184,871 rows)
+
+`patch, date, t_mean, t_min, t_max, cell_lat, cell_lon`, in °C. Same source, days and 115 grid cells as the rain (D-34). Values are the average of a 0.25° cell, so valley fields near mountains are warmer than shown. Same past-only rule: on day *d*, use up to day *d* − 1.
+
 ### Code
 
 | File | What it does |
@@ -198,6 +202,7 @@ The centre coordinates are in both WGS84 (lon/lat) and Lambert-93 metres. `regio
 | `cloud_masks.py` | OmniCloudMask on every S2 image → `outputs/cloud_masks/` |
 | `build_tables.py` | fields, curves, gaps (all decisions applied) |
 | `rainfall.py` | ERA5 rainfall per patch |
+| `temperature.py` | ERA5 daily temperature per patch |
 | `cutoff.py` | `cutoff(df, t)`, `cutoff_dates()` (1st and 15th, 28 dates), `s1_passes()`, **`leak_test()`** |
 | `conformal.py` | Split and CQR intervals, Mondrian (group-wise) intervals and sets, LAC/APS scores, coverage report |
 | `overview.py` | the numbers and figures in this document |

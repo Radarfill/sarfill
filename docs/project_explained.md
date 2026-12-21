@@ -120,7 +120,7 @@ The band is honest **on average**. But look at the left panel: **both** gaps hid
 Carry-forward misses both. These are **event gaps**: the cloud hid exactly the moment something important happened. **That is why Module 1 exists:**
 
 1. **Use radar to see the change happen** under the cloud, so the guess moves when the field moves.
-2. **Make the band honest in every group,** not just on average. "Group" means gap length × growth stage × crop, including event gaps. This is **Mondrian conformal prediction**: one calibrated band per group.
+2. **Make the band honest even when a big change is hidden.** The computer keeps every story that could be true, such as "still green" or "already harvested", and each story is tested against past cases of its own kind. This is **label-conditional conformal prediction**. We also check the promise by gap length, stage, crop and region.
 3. **Know when to abstain.** If the band would be too wide to be useful, say "I don't know" rather than inventing a number. This is measured with a risk–coverage curve.
 4. **Measure the price of past-only.** Run the same model once allowed to peek at the future and once past-only. The difference is the honest cost of working live.
 
@@ -138,6 +138,8 @@ Carry-forward misses both. These are **event gaps**: the cloud hid exactly the m
 
 ## 6. Module 2: Classification and trust ("which crop, how early, how sure?")
 **Owner: Gurusinghe W.A.L.M. (team lead)**
+
+> **An upgrade is proposed (15 December 2026, waiting for the supervisors).** The model becomes a part we can swap, and the system may answer with the crop, only the crop group, or "not sure yet". The simple explanation, and how to answer "which model is good?", is in [module2_approach.md](module2_approach.md). The text below describes the current plan.
 
 **The question.** At each cut-off date during the season, **which crop is in each field**? How early can we answer **reliably**? And can we **trust** the answer when clouds have hidden the field for weeks?
 
@@ -171,6 +173,8 @@ _Figure 4. A simple first classifier (gradient boosting on monthly greenness and
 ---
 
 ## 7. Module 3: Live sowing detection ("was this field just sown?")
+
+> **Approved update (21 December 2026).** Like a teacher taking attendance through a foggy window, radar is better at "about 60% of the class is here" than at "Sam walked in at 9:02". So the main result is now **how much of a region has been sown today**, with single fields answering "sown", "not sown" or "not sure yet". Details in [module3_approach.md](module3_approach.md). The text below describes the original idea.
 **Owner: Gunathunga G.A.J.H.**
 
 **The question.** Every time the radar passes, about every few days, flag the fields that were **sown since the last pass**, using past passes only. Then add the results up into a weekly figure: **"what % of the region's crop area is sown?"** Governments and grain markets watch exactly this number.

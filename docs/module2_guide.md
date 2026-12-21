@@ -1,0 +1,118 @@
+# Module 2: the build guide
+
+_For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.md](module2_approach.md). Written 15 December 2026. If they change the plan, change this guide first._
+
+**The whole job in one line:** data → classifier → trust layer → exam → paper → app.
+
+**Golden rule:** finish each step's "done when" before you start the next one.
+
+| Step | What | By |
+|---|---|---|
+| 0 | Agree and freeze the rules | 10 Jan |
+| 1 | Clean features | 17 Jan |
+| 2 | Classifiers with cloud practice | 31 Jan |
+| 3 | Trust layer | 14 Feb |
+| 4 | New-region work (the heart) | 14 Mar |
+| 5 | Crop map for Module 3 | 14 Mar |
+| 6 | Remaining tests | 31 Mar |
+| 7 | Final exam, once | 10 Apr |
+| 8 | Paper | 30 Apr |
+| 9 | App view | 31 May |
+
+## Step 0. Agree and freeze the rules (by 10 January)
+- Read [Han et al. 2026](https://doi.org/10.3390/rs18213708) in full. Write one page: what they do, what they don't.
+- Get written agreement (an email is enough) on the **crop groups**, the **five pass marks**, and the **main claim**.
+- Record it in `docs/data_decisions.md` as a new entry. Never edit the old ones.
+
+**Done when:** you have the email, and the decision is logged.
+
+## Step 1. Clean features (by 17 January)
+- Create `features.py` from `features()` in `pilot.py`. Always read data through `cutoff.py`.
+- Use the dates agreed in the plan: the 1st and 15th of each month.
+- Keep the `hide` option, which removes the last clear images.
+- Add a test that runs `leak_test()` on several dates.
+
+**Done when:** the leak test passes on every date you use.
+
+## Step 2. Classifiers with cloud practice (by 31 January)
+- Create `train.py`. Train the four pilot models on folds 1–3, each with hidden-image copies.
+- Add **one sequence model** made for satellite data (for example a small temporal transformer). Use a free online GPU if the laptop is too slow. Give it one week at most.
+- Train each model with at least 3 random seeds, so you can show luck is not the reason.
+- Save only probabilities: `preds.parquet`. Everything later reads this file, so models stay swappable.
+
+**Done when:** five models write the same file format, and hiding 45 days costs 3 points or fewer.
+
+## Step 3. The trust layer (by 14 February)
+- Create `trust.py` from `ledger()` and `pick()` in `pilot_method.py`.
+- Split fold 4 by patch: half for tuning, half for setting the limits.
+- Add one limit per crop with `MondrianClassifier` in `code/data_kit/conformal.py`.
+- The pilot picks the season-long limit by simple counting. Replace this with a method that has a proper statistical guarantee (Ringel et al. 2024 is the starting point). Ask a supervisor to check this part.
+- Build two rivals to beat: "crop only", and the accept-or-delay rule of Han et al.
+
+**Done when:** at home, at least 90% of answered fields are right for every model, and no crop is under 80%.
+
+## Step 4. New regions, the heart of your paper (by 14 March)
+Leave one region out, train and set limits on the other three, then test on it. Do this four times. Then try the repairs, one at a time:
+1. **Rehearsal:** pretend one known region is new, and set the limit there.
+2. **A few local fields:** 50, 100, 200, 400.
+3. **Known crop shares** of the region.
+4. The best two together.
+
+Always report **two numbers together:** % right and % answered. Show every region, especially the Lower Rhone.
+
+**Done when:** you have one table with four regions × each repair × each model. A bad result is still a result.
+
+## Step 5. Crop map for Module 3 (by 14 March)
+- Give the Module 3 owner `calibrated.parquet`: crop, group or "not sure yet" for each field and date.
+- Agree the columns with them in February, before you build it. If group answers need new columns, update the format list in `CLAUDE.md`.
+
+**Done when:** they can load it and confirm it works.
+
+## Step 6. Remaining tests (by 31 March)
+- Cloud: hide 15, 30, 45 and 60 days, with and without radar.
+- Crop groups: try one other grouping.
+- Module 1's filled curves: with and without.
+
+**Short of time?** Drop the Module 1 test first, then the second grouping. **Never drop step 4.**
+
+**Done when:** every research question has one table or one figure.
+
+## Step 7. The final exam (by 10 April)
+1. Freeze the code and tag it in Git.
+2. Run the leak test again.
+3. Open fold 5 **once** and fill in the exam table.
+4. Then rotate the folds, without changing any setting.
+
+If a result is bad, **do not go back and tune.** Report it.
+
+**Done when:** the exam table is filled, with ranges from resampling whole patches.
+
+## Step 8. The paper (by 30 April)
+Write the easy parts early: method in February, related work in March. Order: problem → gap → method → exam → results → limits. Search again for new papers before you submit, and every month until then.
+
+**Done when:** both supervisors and one teammate have read it.
+
+## Step 9. The app view (May)
+A map where each field shows the crop, the group or "not sure yet". A date slider shows answers arriving through the season. Clicking a field shows the reason for waiting.
+
+**Done when:** a person who doesn't know the project can use it without help.
+
+## Every week
+- Monday: pick one "done when" to reach. Friday: write three lines (did, found, stuck).
+- Commit small pieces through pull requests. Log every data decision.
+- Show the supervisors one figure every two weeks.
+
+## Five mistakes to avoid
+1. Opening fold 5 early "just to check".
+2. Changing pass marks after seeing results.
+3. Spending weeks tuning one model. Your work is the trust layer.
+4. Saying "guaranteed" for a new region. Say "measured".
+5. Reporting % right without % answered.
+
+## If things go wrong
+| Problem | Do this |
+|---|---|
+| Han et al. already did your main claim | Stop and talk to the supervisors. Possible new focus: how many local fields a new region needs |
+| Nothing fixes new regions | The paper becomes "how far the promise travels, and when it breaks" |
+| The sequence model is too slow or weak | Report it honestly and keep the four others |
+| You are 2 weeks late | Cut step 6, not step 4 |
