@@ -139,7 +139,7 @@ Carry-forward misses both. These are **event gaps**: the cloud hid exactly the m
 ## 6. Module 2: Classification and trust ("which crop, how early, how sure?")
 **Owner: Gurusinghe W.A.L.M. (team lead)**
 
-> **An upgrade is proposed (15 December 2026, waiting for the supervisors).** The model becomes a part we can swap, and the system may answer with the crop, only the crop group, or "not sure yet". The simple explanation, and how to answer "which model is good?", is in [module2_approach.md](module2_approach.md). The text below describes the current plan.
+> **An upgrade was approved on 21 December 2026.** The model becomes a part we can swap, and the system may answer with the crop, only the crop group, or "not sure yet". The simple explanation, and how to answer "which model is good?", is in [module2_approach.md](module2_approach.md). The text below describes the current plan.
 
 **The question.** At each cut-off date during the season, **which crop is in each field**? How early can we answer **reliably**? And can we **trust** the answer when clouds have hidden the field for weeks?
 

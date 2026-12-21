@@ -32,7 +32,7 @@ _Updated 15 December 2026: the new approach is approved. Full version: [module1_
 - **Checks still due by ~6 January 2027:** read You et al. in full, search for the same claim elsewhere, confirm the big changes are real, test event-aware bands in an unseen region. If they fail, fall back to RQ2 + RQ3.
 
 ### Module 2: Classification and trust (Gurusinghe W.A.L.M., 224066J, lead)
-> **Upgrade proposed on 15 December 2026, not approved yet:** [module2_approach.md](module2_approach.md). The classifier becomes a swappable part; the contribution becomes a trust layer (crop, crop group or "not sure yet") tested in unseen regions, judged by an exam with pass marks fixed beforehand. Until it is approved, the plan below stays in force.
+> **Upgrade approved on 21 December 2026:** [module2_approach.md](module2_approach.md). The classifier becomes a swappable part; the contribution becomes a trust layer (crop, crop group or "not sure yet") tested in unseen regions, judged by an exam with pass marks fixed beforehand. Where it differs from the text below, it wins; the text below is kept as the history of the plan. Build steps: [module2_guide.md](module2_guide.md).
 
 - **Q1, fill vs fuse.** Classify from Module 1's filled curves, or directly from raw observations plus radar plus gap features ("days since last clear image"): the observation-aware classifier.
 - **Q2, earliest reliable date.** Macro-F1 and per-crop F1 at each cut-off date (1st and 15th of each month).

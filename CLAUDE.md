@@ -21,7 +21,7 @@ GitHub: https://github.com/Radarfill/sarfill (org kept as "Radarfill").
     the old Track C): calibration by gap bucket (ECE, gap-conditional temperature scaling) and gap-stratified
     Mondrian conformal **prediction sets** over crop labels; safe set; risk–coverage for classification.
     Delivers the crop map Module 3 needs from ~March.
-    **Upgrade proposed 15 Dec 2026, not approved yet** (docs/module2_approach.md): classifier = swappable part; trust layer
+    **Upgrade approved 21 Dec 2026** (docs/module2_approach.md, build steps docs/module2_guide.md; crop groups and pass marks still to confirm in writing): classifier = swappable part; trust layer
     answers crop / crop group / "not sure yet"; main test = unseen region; exam with pass marks fixed before fold 5.
   - **Module 3 — Live sowing detection** (Gunathunga G.A.J.H., 224062T; approach approved 21 Dec 2026,
     docs/module3_approach.md, docs/proposals/SARFill_Module3_Proposal.pdf): main result = live share of a region

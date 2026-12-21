@@ -114,7 +114,7 @@ The best sowing detectors use radar **coherence**, which PASTIS-R does not inclu
 
 ## Module 2: Classification and trust (lighter pass)
 
-> **Update, 15 December 2026.** A deeper search and a pilot followed: see [module2_approach.md](module2_approach.md) (proposed). The main find is [Han et al., October 2026](https://doi.org/10.3390/rs18213708): on PASTIS-R, past-only, radar with optical, quality-aware confidence and an accept-or-delay rule. It covers much of our earlier plan, so 2.1 and 2.3 below move to the centre.
+> **Update, 15 December 2026.** A deeper search and a pilot followed: see [module2_approach.md](module2_approach.md) (approved 21 Dec 2026). The main find is [Han et al., October 2026](https://doi.org/10.3390/rs18213708): on PASTIS-R, past-only, radar with optical, quality-aware confidence and an accept-or-delay rule. It covers much of our earlier plan, so 2.1 and 2.3 below move to the centre.
 
 - **2.1 Leave one region out (Must).** A [2026 study on PASTIS itself](https://doi.org/10.5281/zenodo.23134248) (17,561 parcels, 18 classes, our 4 tiles) reports that random splits hide regional transfer error, and tests calibration in held-out regions. It is submitted, not yet published. Cite it, and add a leave-one-tile-out test; this also addresses OQ-09. Our difference: cut-off dates, gap groups and conformal sets.
 - **2.2 Thermal time (Should).** [Türkoglu et al., 2025](https://consensus.app/papers/details/w:77a1563d-0d9c-4542-abee-fe617d42bf01/) index images by accumulated heat instead of date, and report better calibration and early-season accuracy. It uses the same temperature data as 3.2.
