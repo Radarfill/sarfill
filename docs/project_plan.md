@@ -173,7 +173,7 @@ A live system would not know crop types in October.
 | When | What |
 |---|---|
 | 14 Dec | Data Kit v2 built (PR #3) |
-| by 20 Dec | Email FranceAgriMer for Céré'Obs data (P8). Approved by the supervisors on 21 Dec; send it from a university address |
+| by 20 Dec | Email FranceAgriMer for Céré'Obs data (P8). Approved and sent on 21 Dec; follow up mid-January if no reply |
 | 21 Dec | Module 3 approach approved ([module3_approach.md](module3_approach.md)); the check behind its Figure 3 done (Finding 8) |
 | ~6 Jan | Module 1's remaining checks done (approach approved 15 Dec); Modules 2 and 3 run first pilots |
 | by ~10 Jan | Every module runs its simplest baseline end to end and passes the leak test: carry-forward (M1), Random Forest at each cut-off (M2), persistence rule scored with Level A (M3) |

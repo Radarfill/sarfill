@@ -1,6 +1,6 @@
 # Draft email: request for Céré'Obs historical data (FranceAgriMer)
 
-**Status:** approved by the supervisors on 21 December 2026; not sent yet. Send it from your university email account, then write the date here ("sent on …").
+**Status:** approved by the supervisors and **sent on 21 December 2026** from the team lead's university account, supervisors in CC. No reply yet. If none by mid-January 2027, ask a supervisor to follow up.
 
 **Subject used (English):** Request for historical Céré'Obs data (2018–2019) – university research project
 CC both supervisors, so FranceAgriMer can see it is supervised academic work.
