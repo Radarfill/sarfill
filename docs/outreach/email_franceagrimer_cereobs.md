@@ -1,6 +1,8 @@
 # Draft email: request for Céré'Obs historical data (FranceAgriMer)
 
-**Status:** draft, not sent. Send it from your university email account.
+**Status:** approved by the supervisors on 21 December 2026; not sent yet. Send it from your university email account, then write the date here ("sent on …").
+
+**Subject used (English):** Request for historical Céré'Obs data (2018–2019) – university research project
 CC both supervisors, so FranceAgriMer can see it is supervised academic work.
 
 **To:** `presse@franceagrimer.fr`
