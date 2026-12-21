@@ -1,13 +1,13 @@
 # SARFill project plan
 
-_Version: 14 December 2026. Sources: `SARFill_Module1_Explained.pdf` (Module 1, 25 Nov 2026) and `Module3_Live_Sowing_Detection_Full.pdf` (Module 3, 6 Dec 2026) on the team Drive, plus our own measurements in [data_card.md](data_card.md)._
+_Version: 15 December 2026. Sources: `SARFill_Module1_Explained.pdf` (Module 1, 25 Nov 2026) and `Module3_Live_Sowing_Detection_Full.pdf` (Module 3, 6 Dec 2026) on the team Drive, plus our own measurements in [data_card.md](data_card.md)._
 
 ## 1. What changed
 
 | | Old plan | New plan |
 |---|---|---|
 | Name | RadarFill | **SARFill** (Team Outliers) |
-| Module 1 | Track A: past-only gap filling with ± bands | Event-aware, uncertainty-calibrated past-only reconstruction of NDVI/NDRE |
+| Module 1 | Track A: past-only gap filling with ± bands | Past-only reconstruction of NDVI/NDRE with bands that hold even when a cloud hides a sudden change |
 | Module 2 | Track B: early crop recognition | Track B **plus** the old Track C: early recognition with gap-aware calibrated confidence and conformal prediction sets |
 | Module 3 | Track C: gap-aware trust | Live sowing detection from Sentinel-1, rolled up into weekly regional "% sown" |
 
@@ -16,17 +16,24 @@ The shared rule stays the same: **past data only**, and the leak test must pass.
 ## 2. The modules
 
 ### Module 1: Reconstruction (Gunawardana T.U.D., 224063X)
-- **Question.** Estimate NDVI on a cloudy date from radar up to that date plus the last clear optical image(s), with a 90% band that really holds about 90% for long gaps, early stages, rare crops and gaps that hide an event.
-- **Contributions under consideration:**
-  - **G2:** coverage guaranteed per gap length × growth stage × crop (group-wise / Mondrian conformal, CQR).
-  - **G1:** the price of past-only: the same model run two-sided and past-only on the same data.
-  - **G3:** fill or abstain (a risk–coverage curve).
-  - **G7 / D6:** coverage on gaps that hide emergence or harvest.
-- **Baseline ladder:** carry-forward → shifted crop curve → single-date radar → past-only sequence model → two-sided model, plus AGFlow's published PASTIS-R numbers.
-- **Testing:** artificial gaps made by hiding clear dates, shaped like real cloud gaps (from `gaps.parquet`).
-- **Decision gate:** around 6 January 2027.
+_Updated 15 December 2026: the new approach is approved. Full version: [module1_approach.md](module1_approach.md)._
+- **Question.** Estimate NDVI on a cloudy date from radar up to that date plus past clear images, with a 90% band that still holds **when the cloud hides a sudden change** (a drop or rise of 0.3 NDVI or more).
+- **Main claim:** past-only filling with event-aware bands, checked by gap length, stage, crop, region and hidden change, that abstains when the band is too wide. Conformal bands for radar-assisted filling are no longer new by themselves (You et al., November 2026).
+- **Research questions:**
+  - **RQ1 (must):** does the band hold when the cloud hides a change? Event-aware (label-conditional) conformal against one band, CQR, grouped CQR and CP-MDA.
+  - **RQ2 (must):** the price of past-only, and how much radar wins back.
+  - **RQ3 (must):** does it hold in a region the model has never seen?
+  - **RQ4 (should):** fill or abstain (risk–coverage).
+  - **RQ5 (should):** does a past-only sequence model beat boosted trees?
+  - **RQ6 (should, proposed 15 Dec, not agreed by the owner and supervisors yet):** can it say why, and can the reason be trusted? Section 10 of the approach.
+- **Dropped:** a guarantee for every gap × stage × crop combination. Most combinations have too few fields, so each is reported separately.
+- **Baseline ladder:** carry-forward → shifted crop curve → single-date radar → past-only model without radar → past-only model with radar → two-sided model, plus AGFlow's published PASTIS-R numbers.
+- **Testing:** artificial gaps made by hiding clear dates, shaped like real cloud gaps.
+- **Checks still due by ~6 January 2027:** read You et al. in full, search for the same claim elsewhere, confirm the big changes are real, test event-aware bands in an unseen region. If they fail, fall back to RQ2 + RQ3.
 
 ### Module 2: Classification and trust (Gurusinghe W.A.L.M., 224066J, lead)
+> **Upgrade proposed on 15 December 2026, not approved yet:** [module2_approach.md](module2_approach.md). The classifier becomes a swappable part; the contribution becomes a trust layer (crop, crop group or "not sure yet") tested in unseen regions, judged by an exam with pass marks fixed beforehand. Until it is approved, the plan below stays in force.
+
 - **Q1, fill vs fuse.** Classify from Module 1's filled curves, or directly from raw observations plus radar plus gap features ("days since last clear image"): the observation-aware classifier.
 - **Q2, earliest reliable date.** Macro-F1 and per-crop F1 at each cut-off date (1st and 15th of each month).
 - **Q3, gap-aware trust.**
@@ -38,6 +45,7 @@ The shared rule stays the same: **past data only**, and the leak test must pass.
 - **Delivers:** the crop map Module 3 needs from about March.
 
 ### Module 3: Live sowing detection (Gunathunga G.A.J.H., 224062T)
+_**Approved approach (21 December 2026): [module3_approach.md](module3_approach.md).** Where it differs from the text below, it wins. In short: the main result is the live share of a region sown (field flags come second, with "not sure yet"); the VV/VH ratio replaces VV with a rain veto; radar must beat a calendar scaled by each region's spring-crop share; the final test is fold 5 of a held-out region (D-40); corn sowing dates come from heat counted back from green-up (D-35, D-41). The text below is kept as the history of the plan._
 - **Question.** At each Sentinel-1 pass, which fields were sown since the last pass? Only past passes are used.
 - **Methods:**
   - a rule with no labels: backscatter rises above its own recent mean and stays high for two passes, with a rain veto;
@@ -86,7 +94,7 @@ Both use conformal prediction, so the papers must claim different things.
 |---|---|---|
 | Predicts | NDVI value (regression) | crop label (classification) |
 | Conformal output | interval `[lo90, hi90]` | set of crops |
-| Groups | gap length × stage × crop, event gaps | gap bucket (× crop for class-conditional) |
+| Groups | hidden change (drop / none / rise); reported by gap, stage, crop, region | gap bucket (× crop for class-conditional) |
 | Metrics | interval coverage, width, risk–coverage of fills | set coverage, set size, singleton rate, ECE |
 | Use | honest fills, abstain from filling | earliest reliable date, safe crop set |
 
@@ -156,7 +164,7 @@ A live system would not know crop types in October.
   - FranceAgriMer's sites (the Céré'Obs portal, franceagrimer.fr and VisioNet) all return a firewall ("WAF") error from our connection, both from scripts and from a normal browser.
   - The historical series very likely exist. The data.gouv.fr record for the maize history (weekly, by region, 2015–2023, Licence Ouverte) points to a VisioNet file named `SCR-GRC-CEREOBS_M_depuis_2015`, which suggests per-crop files since 2015.
 - **Fixes:**
-  1. Email FranceAgriMer and ask for the files. A draft is in [outreach/email_franceagrimer_cereobs.md](outreach/email_franceagrimer_cereobs.md); send it from a university address with the supervisors in CC.
+  1. Email FranceAgriMer and ask for the files. The email is in [outreach/email_franceagrimer_cereobs.md](outreach/email_franceagrimer_cereobs.md), approved by the supervisors on 21 Dec 2026; send it from a university address with the supervisors in CC. The maize history is public (data.gouv.fr), so only the autumn cereals are truly a request; the maize file is asked for because its host blocks us.
   2. Ask the supervisors whether they know someone in France who can download from VisioNet.
   3. Don't wait: Level A (green-up-based pseudo ground truth) needs no outside data. Céré'Obs becomes Level B whenever it arrives.
 
@@ -165,8 +173,9 @@ A live system would not know crop types in October.
 | When | What |
 |---|---|
 | 14 Dec | Data Kit v2 built (PR #3) |
-| by 20 Dec | Email FranceAgriMer for Céré'Obs data (P8) |
-| ~6 Jan | Module 1 decision gate; Modules 2 and 3 run first pilots |
+| by 20 Dec | Email FranceAgriMer for Céré'Obs data (P8). Approved by the supervisors on 21 Dec; send it from a university address |
+| 21 Dec | Module 3 approach approved ([module3_approach.md](module3_approach.md)); the check behind its Figure 3 done (Finding 8) |
+| ~6 Jan | Module 1's remaining checks done (approach approved 15 Dec); Modules 2 and 3 run first pilots |
 | by ~10 Jan | Every module runs its simplest baseline end to end and passes the leak test: carry-forward (M1), Random Forest at each cut-off (M2), persistence rule scored with Level A (M3) |
 | Jan – mid-Apr | Layer 1: three independent papers |
 | mid-Apr – May | Layer 2: the SARFill app, one view per module |
