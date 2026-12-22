@@ -49,7 +49,7 @@ _For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.m
 
 **Done when:** five models write the same file format, and hiding 45 days costs 3 points or fewer.
 
-> **Four of five models done, 21 December 2026.** [`train.py`](../code/module2_classification/train.py) trains linear, forest, boosting and network on folds 1–3. Each training field also gets one practice copy with 15, 30, 45 or 60 days of clear images hidden, picked at random per field (D-38). The script predicts fold 4 as-is and with 45 days hidden, and writes one probability file per date, model and seed to `outputs/module2/preds/` (D-43). It covers 26 dates × 4 models × 3 seeds = 312 files, 945 MB, in about 2.3 hours on the laptop. The scores are in `outputs/module2/train_log.json`.
+> **Four models, 21 December 2026.** [`train.py`](../code/module2_classification/train.py) trains linear, forest, boosting and network on folds 1–3. Each training field also gets one practice copy with 15, 30, 45 or 60 days of clear images hidden, picked at random per field (D-38). The script predicts fold 4 as-is and with 45 days hidden, and writes one probability file per date, model and seed to `outputs/module2/preds/` (D-43). It covers 26 dates × 4 models × 3 seeds = 312 files, 945 MB, in about 2.3 hours on the laptop. The scores are in `outputs/module2/train_log.json`.
 >
 > ```bash
 > .venv/bin/python -W ignore::UserWarning code/module2_classification/train.py
@@ -69,7 +69,24 @@ _For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.m
 >
 > Network leads until June; linear leads from July. Boosting is weakest late in the season (0.66). Accuracy on recent fields rises from about 0.60 to 0.89. Accuracy is much higher than macro-F1 because rare crops are often wrong; step 3 deals with that.
 >
-> **Still to do:** the fifth, sequence model, and the network's convergence warning (60 rounds may be too few).
+> **Fifth model done, 22 December 2026.** [`sequence.py`](../code/module2_classification/sequence.py) adds a small sequence model made for satellite time series (L-TAE, Garnot & Landrieu 2020). It reads every clear optical image and every radar pass as one dated page, instead of monthly summaries, and learned "master queries" pick the dates that matter. To keep it past-only it is trained **date by date** (D-44): 10 epochs at the first date, then each later date starts from the previous date's weights and adds 3 epochs on data up to that date. Pages after t, hidden pages and padding are wiped before any arithmetic. Same output format as the other four (model name `sequence`): 78 more files, about 17 minutes on the laptop CPU, no GPU needed.
+>
+> ```bash
+> .venv/bin/python -W ignore code/module2_classification/sequence.py
+> ```
+>
+> | | 1 Jan | 1 Apr | 1 Jun | 1 Aug | 1 Oct 2019 |
+> |---|---|---|---|---|---|
+> | Sequence macro-F1 | 0.33 | 0.39 | 0.54 | 0.71 | 0.77 |
+> | Best of the other four | 0.38 | 0.48 | 0.62 | 0.75 | 0.78 |
+> | Sequence cloud cost (points) | 0.8 | 1.0 | 1.6 | 1.3 | 0.3 |
+>
+> - **Cloud:** from 1 December the sequence model stays under 3 points on every date and seed (worst 2.5), and has the smallest cloud cost of all five on most winter and spring dates (0.3–1.0 from mid-December to April). Reading radar pass by pass seems to fill cloud gaps best.
+> - **Accuracy:** it is behind network and linear from March to July (macro-F1 up to 11 points lower), and catches up by September (0.776 on 15 October, equal to linear). It probably needs more training in mid-season; it was tuned only lightly.
+> - **Luck:** the three seeds agree (median spread 1.4 points of macro-F1, largest 4.3).
+> - **Bug found and fixed:** 3 of 10.9 million pages had one band missing. They were never read, but 0 × missing gave a broken value while learning, which wiped the model from 1 August in the first run. The fix and a test that fails without it are in the code.
+>
+> **Step 2 is done:** five models, one file format, and hiding 45 days costs 3 points or fewer for four of the five from December (linear goes over on three winter dates). Open: the network's convergence warning (60 rounds may be too few), and more mid-season training for the sequence model if time allows.
 
 ## Step 3. The trust layer (by 14 February)
 - Create `trust.py` from `ledger()` and `pick()` in `pilot_method.py`.

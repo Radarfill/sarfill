@@ -104,5 +104,5 @@ Open: OQ-05 (negative S2 values), OQ-08 (licence details), OQ-09 (spatial leakag
 ## Environment
 Python 3.12 venv in FYP/.venv managed with uv (`uv pip install -r requirements.txt`).
 Packages: requirements.txt (numpy, pandas, geopandas, matplotlib, pyarrow, scipy, scikit-learn, pytest);
-requirements-cloudmask.txt (omnicloudmask + CPU torch) for the cloud-mask step only. Tests: `.venv/bin/python -m pytest`.
+requirements-cloudmask.txt (omnicloudmask + CPU torch) for the cloud-mask step and the Module 2 sequence model (CI installs CPU torch too). Tests: `.venv/bin/python -m pytest`.
 Explain commands briefly before running long jobs.
