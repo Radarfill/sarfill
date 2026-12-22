@@ -97,6 +97,31 @@ _For Gurusinghe W.A.L.M. Use it after the supervisors accept [module2_approach.m
 
 **Done when:** at home, at least 90% of answered fields are right for every model, and no crop is under 80%.
 
+> **Done for 4 of 5 models, 22 December 2026.** [`trust.py`](../code/module2_classification/trust.py) turns any model's probabilities into crop, crop group (D-37) or "not sure yet", with answers locked over the season (D-45).
+> - **Confidence correction first:** one temperature per date. Without it the network passes no limit at all, because it says "99% sure" too often.
+> - **The limit has a guarantee:** Learn-then-Test with a Bonferroni correction (the tool of Ringel et al. 2024). With 90% confidence, at most 10% of answered fields are wrong.
+> - **Checking:** fold 4 split by patch into a quarter for the temperatures, a quarter for the limit and half for checking, 20 random splits × 3 seeds. Fold 5 not read.
+>
+> ```bash
+> .venv/bin/python -W ignore code/module2_classification/trust.py
+> ```
+> About 30 minutes. Results in `outputs/module2/trust/trust_results.json`.
+>
+> | Model | Right when it answers | Fields answered | Annual fields with at least the group by 1 May | Splits at 90% or more |
+> |---|---|---|---|---|
+> | Linear | 91.8% | 92% | 77% | 95% |
+> | Forest | 91.7% | 90% | 71% | 93% |
+> | Network | 92.2% | 95% | 77% | 100% |
+> | Sequence | 91.8% | 94% | 74% | 97% |
+> | Boosting | refused | 0% | – | – |
+>
+> - **Rivals.** *Crop only* is right as often (92%) but gives annual fields an answer by 1 May for only 29–37% (ours: 71–77%). *Accept-or-delay* answers almost everyone but is right only 77–82%: each date is a new chance to be wrong, so it breaks the promise.
+> - **Rare crops.** With one limit per crop, every crop is in its list for 88–90% of its fields on average (none under 80%). The lists hold 3.1–4.4 crops on 1 May. With one shared limit the lists are shorter (1.7), but about 10 crops fall under 80%.
+> - **Cloud.** With the last 45 days hidden on every date, the same limits still give 90.3–92.5% right.
+> - **Annual crops only** (a separate limit): 92.4–93.4% right.
+> - **Boosting is refused.** At "97% sure" it is right only about 52% of the time on 1 May (for example, meadows called rapeseed), and one temperature per date cannot repair that. The trust layer says "not sure yet" to all its fields: no wrong answers, but nothing useful. Open item: check boosting's settings.
+> - **For the supervisors (D-45):** the season-long limit is set on whole seasons of other fields from the same year, standing in for last year's data. The team lead chose this; a supervisor should confirm it.
+
 ## Step 4. New regions, the heart of your paper (by 14 March)
 Leave one region out, train and set limits on the other three, then test on it. Do this four times. Then try the repairs, one at a time:
 1. **Rehearsal:** pretend one known region is new, and set the limit there.
