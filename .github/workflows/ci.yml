@@ -13,6 +13,8 @@ jobs:
           python-version: "3.12"
       - name: Install dependencies
         run: pip install -r requirements.txt ruff
+      - name: Install CPU PyTorch (Module 2 sequence model tests)
+        run: pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
       - name: Lint (errors only)
         run: ruff check --select E9,F63,F7,F82 code/
       - name: Compile all Python
